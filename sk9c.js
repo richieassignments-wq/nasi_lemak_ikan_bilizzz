@@ -28,7 +28,7 @@ defineModule({
         lesions(P, seg(p, 0.05, 0.2), k >= 3);
         const t = performance.now() / 1000;
         if (k >= 1) for (let i = 0; i < 6; i++) { const ph = (t * 0.4 + i / 6) % 1; alpha(1 - ph, () => text('~', 300 + Math.sin(i) * 60, 200 - ph * 70, { size: 24, color: '#FDE68A', align: 'center' })); }
-        if (k >= 1) text('napas berbau amonia', 300, 150, { size: 13, color: '#FDE68A', align: 'center' });
+        if (k >= 1) text('napas berbau amonia', 372, 166, { size: 13, color: '#FDE68A', align: 'left' });
         const G4 = [['Keluhan oral', ['Bercak putih lidah 2 minggu, nyeri', 'Sulit makan dan bicara', 'Mulut kering, rasa aneh, panas (2 bulan)', 'Membaik dengan kumur air dingin']], ['Sistemik', ['Hipertensi 25 tahun', 'Gatal, mudah memar', 'Pusing, lelah, sesak', 'Napas berbau pesing']], ['Rencana & umum', ['Ingin cabut 46 (radiks)', 'Lemah, pucat', 'Bibir kering, deskuamasi']], ['Intraoral', ['OH buruk, kalkulus, radiks, karies', 'Ulser kekuningan irregular multipel', 'Atrofi papila, bercak putih tak bisa diseka', 'Napas amonia']]];
         const g = G4[k]; panel(620, 150, 600, 320, { fill: C.panel, stroke: C.maroon2 });
         text(g[0], 644, 190, { size: 20, weight: 700, color: C.rose }); g[1].forEach((l, i) => { circle(654, 232 + i * 52, 6, C.maroon2); text(l, 672, 238 + i * 52, { size: 17 }); });
