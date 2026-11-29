@@ -109,11 +109,11 @@ defineModule({
         for (let d = -3; d <= 10; d++) { line(day(d), y - 5, day(d), y + 5, C.sub, 1.5); text(d === 0 ? 'paparan' : String(d), day(d), y + 24, { size: 12, align: 'center', color: C.dim }); }
         const a1 = seg(p, 0.25, 0.4), a2 = seg(p, 0.3, 0.45);
         alpha(a1, () => { rr(day(0), y - 50, day(2) - day(0), 26, 6); ctx.fillStyle = rgba(C.sub, 0.4); ctx.fill(); text('inkubasi ±2 hari (1–4)', day(1), y - 58, { size: 13, align: 'center', color: C.sub }); });
-        alpha(a2, () => { rr(day(1), y - 90, day(9) - day(1), 26, 6); ctx.fillStyle = rgba(C.bad, 0.4); ctx.fill(); text('menular: ±1 hari sebelum gejala → ±5–7 hari sesudahnya', day(5), y - 98, { size: 13, align: 'center', color: C.bad }); rr(day(2), y + 40, day(8) - day(2), 26, 6); ctx.fillStyle = rgba(C.warn, 0.4); ctx.fill(); text('bergejala', day(5), y + 58, { size: 13, align: 'center', color: '#1E293B', weight: 700 }); });
+        alpha(a2, () => { rr(day(1), y - 98, day(9) - day(1), 26, 6); ctx.fillStyle = rgba(C.bad, 0.4); ctx.fill(); text('menular: ±1 hari sebelum gejala → ±5–7 hari sesudahnya', day(5), y - 106, { size: 13, align: 'center', color: C.bad }); rr(day(2), y + 34, day(8) - day(2), 26, 6); ctx.fillStyle = rgba(C.warn, 0.4); ctx.fill(); text('bergejala', day(5), y + 52, { size: 13, align: 'center', color: '#1E293B', weight: 700 }); });
         const P = mouth(250, 400, 0.6, {});
         alpha(seg(p, 0.5, 0.65), () => { ellipse(P.palate[0], P.palate[1] + 10, 50, 14, 0, rgba('#DC2626', 0.5)); for (let i = 0; i < 6; i++) circle(P.palate[0] - 30 + i * 12, P.palate[1] + 6 + (i % 2) * 6, 2.5, '#7F1D1D'); text('eritema palatum lunak, petekie', 250, 500, { size: 13, align: 'center', color: C.rose }); });
         const comp = ['Pneumonia virus / bakteri sekunder', 'Eksaserbasi asma dan obstruksi pulmonary disease (PPOK)', 'Miokarditis; ensefalitis (jarang)', 'Sindrom Reye: anak + aspirin'];
-        comp.forEach((c, i) => alpha(seg(p, 0.75 + i * 0.05, 0.85 + i * 0.05), () => { panel(480, 310 + i * 48, 740, 40, { fill: i === 3 ? '#2A1A24' : C.panel, stroke: i === 3 ? C.maroon2 : C.border, r: 8, shadow: false }); text(c, 500, 336 + i * 48, { size: 15 }); }));
+        comp.forEach((c, i) => alpha(seg(p, 0.75 + i * 0.05, 0.85 + i * 0.05), () => { panel(480, 322 + i * 46, 740, 38, { fill: i === 3 ? '#2A1A24' : C.panel, stroke: i === 3 ? C.maroon2 : C.border, r: 8, shadow: false }); text(c, 500, 347 + i * 46, { size: 15 }); }));
       }
     },
     {
