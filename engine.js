@@ -308,7 +308,7 @@ function drawTop() {
   const cw = measure(MOD.code, 15, 700);
   text(MOD.title, 24 + cw + 14, 40, { size: 20, weight: 600 });
   pill('SK ' + MOD.sk + ' · ' + MOD.skName, W - 24, 18, { align: 'right', size: 13 });
-  if (ui.button('hub', W - 24 - measure('SK ' + MOD.sk + ' · ' + MOD.skName, 13, 600) - 22 - 128, 16, 116, 30, 'Daftar modul', { size: 12 })) { location.href = 'index.html'; }
+  if (ui.button('hub', W - 24 - measure('SK ' + MOD.sk + ' · ' + MOD.skName, 13, 600) - 22 - 128, 16, 116, 30, 'Daftar modul', { size: 12 })) { location.href = 'menu.html'; }
   line(20, 60, W - 20, 60, C.border, 1);
 }
 function drawStageFrame(sc) {
