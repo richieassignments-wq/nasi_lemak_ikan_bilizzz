@@ -13,6 +13,7 @@ const STAGE = { x: 20, y: 68, w: 1240, h: 478 };
 const CAP = { x: 20, y: 554, w: 1240, h: 96 };
 const BAR = { x: 20, y: 658, w: 1240, h: 50 };
 
+let xf = null; // crossfade state (lihat bagian crossfade)
 const canvas = document.createElement('canvas');
 document.body.style.cssText = 'margin:0;background:#0B1120;overflow:hidden;';
 document.body.appendChild(canvas);
@@ -24,6 +25,7 @@ function resize() {
   canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
   canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
   scale = Math.min(cw / W, ch / H); ox = (cw - W * scale) / 2; oy = (ch - H * scale) / 2;
+  xf = null;
 }
 window.addEventListener('resize', resize); resize();
 
@@ -272,13 +274,87 @@ function drawTip() {
   ls.forEach((l, i) => text(l, tx + 12, ty + 12 + i * 19, { size: 14, base: 'top' }));
 }
 
+/* ---------- crossfade: haluskan perpindahan scene, fase narasi, dan klik besar ---------- */
+const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const snap = document.createElement('canvas'), sctx = snap.getContext('2d');
+const tA = document.createElement('canvas'), tB = document.createElement('canvas');
+tA.width = tB.width = 96; tA.height = tB.height = 48;
+const tAc = tA.getContext('2d', { willReadFrequently: true }), tBc = tB.getContext('2d', { willReadFrequently: true });
+const XF = { y0: 62, y1: 652, dur: 380, minChange: 0.05 };
+let lastSi = -1, lastCapK = -1, lastSig = '';
+function xfRect() {
+  const sx = Math.max(0, Math.round(ox * dpr)), sy = Math.max(0, Math.round((oy + XF.y0 * scale) * dpr));
+  const sw = Math.min(canvas.width - sx, Math.round(W * scale * dpr)), sh = Math.min(canvas.height - sy, Math.round((XF.y1 - XF.y0) * scale * dpr));
+  return { sx, sy, sw, sh };
+}
+function xfCapture(now) {
+  if (REDUCE) return;
+  const r = xfRect(); if (r.sw < 16 || r.sh < 16) return;
+  snap.width = r.sw; snap.height = r.sh;
+  sctx.drawImage(canvas, r.sx, r.sy, r.sw, r.sh, 0, 0, r.sw, r.sh);
+  xf = { t0: now, check: 3, on: false, r };
+}
+function xfApply(now) {
+  if (!xf) return;
+  const r = xf.r;
+  if (!xf.on) {
+    if (xf.check <= 0) { xf = null; return; }
+    xf.check--;
+    tAc.drawImage(snap, 0, 0, r.sw, r.sh, 0, 0, 96, 48);
+    tBc.drawImage(canvas, r.sx, r.sy, r.sw, r.sh, 0, 0, 96, 48);
+    const a = tAc.getImageData(0, 0, 96, 48).data, b = tBc.getImageData(0, 0, 96, 48).data;
+    let n = 0;
+    for (let i = 0; i < a.length; i += 4) { if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; }
+    if (window.__xfdebug) window.__xfdebug.push(+(n / (96 * 48)).toFixed(3));
+    if (n / (96 * 48) < XF.minChange) return;
+    xf.on = true; xf.t0 = now;
+  }
+  const k = (now - xf.t0) / XF.dur;
+  if (k >= 1) { xf = null; return; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - ease(k);
+  ctx.drawImage(snap, 0, 0, r.sw, r.sh, r.sx, r.sy, r.sw, r.sh); ctx.restore();
+}
+
+/* ---------- petunjuk landscape untuk HP ---------- */
+(function () {
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9;background:#BE3A55;color:#fff;font:600 13px/1.4 system-ui,sans-serif;padding:9px 38px 9px 14px;text-align:center;display:none';
+  bar.textContent = 'Putar layar HP ke mode landscape biar animasinya lebih besar dan jelas.';
+  const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'position:absolute;right:12px;top:7px;cursor:pointer;font-size:15px';
+  let gone = false; x.onclick = () => { gone = true; check(); };
+  bar.appendChild(x); document.body.appendChild(bar);
+  function check() { bar.style.display = (!gone && window.innerWidth < 900 && window.innerHeight > window.innerWidth * 1.1) ? 'block' : 'none'; }
+  window.addEventListener('resize', check); check();
+})();
+
+/* ---------- kuis: sebar posisi kunci jawaban (deterministik per modul) ---------- */
+function balanceQuiz(m) {
+  const Q = m.quiz || []; if (!Q.length) return;
+  let h = 0; for (const ch of String(m.code)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const seq = [2, 4, 0, 3, 1]; const off = h % 5;
+  const anch = s => /^(semua|tidak)\b/i.test(String(s).trim());
+  const num = s => { const mt = String(s).match(/\d[\d.]*(?:,\d+)?/); return mt ? parseFloat(mt[0].replace(/\.(?=\d{3}\b)/g, '').replace(',', '.')) : null; };
+  Q.forEach((q, i) => {
+    const a = q.a;
+    const fixed = q.o.map((o, j) => j !== a && anch(o));
+    const rest = q.o.filter((o, j) => !fixed[j]);
+    const letters = rest.every(o => /^[A-Za-z]$/.test(String(o).trim()));
+    const ns = rest.map(num); let mono = false;
+    if (ns.every(v => v != null) && ns.length >= 3) { mono = ns.every((v, j) => j === 0 || v >= ns[j - 1]) || ns.every((v, j) => j === 0 || v <= ns[j - 1]); }
+    if (letters || mono || q.keep) return;
+    let tgt = -1; for (let k = 0; k < 5; k++) { const c = seq[(i + off + k) % 5]; if (c < q.o.length && !fixed[c]) { tgt = c; break; } }
+    if (tgt < 0 || tgt === a) return;
+    [q.o[a], q.o[tgt]] = [q.o[tgt], q.o[a]]; [q.ex[a], q.ex[tgt]] = [q.ex[tgt], q.ex[a]]; q.a = tgt;
+  });
+}
+
 /* ---------- module + scene manager ---------- */
 let MOD = null, si = 0, t = 0, playing = true, speed = 1, last = 0, sceneStart = 0;
 const S = {}; // shared module state
 const quiz = { mode: 'list', qi: 0, picked: {}, score: 0 };
 
 function defineModule(m) {
-  MOD = m; m.scenes.push({ title: 'Cek Ingatan', quiz: true, dur: 1 });
+  MOD = m; balanceQuiz(m); m.scenes.push({ title: 'Cek Ingatan', quiz: true, dur: 1 });
   document.title = m.code + ' · ' + m.title;
   enter(0); requestAnimationFrame(loop);
 }
@@ -439,6 +515,10 @@ function loop(now) {
   if (playing) t += dt * speed;
   const dur = sc.dur || 10; const p = clamp(t / dur, 0, 1);
   hoverClickable = false; tipQueue = null;
+  const capK = !sc.quiz && Array.isArray(sc.caps) && sc.caps.length > 1 ? Math.min(sc.caps.length - 1, Math.floor(p * sc.caps.length * 0.999)) : -1;
+  const sig = sc.quiz ? quiz.mode + '|' + quiz.qi + '|' + quiz.picked[quiz.qi] : '';
+  if (lastSi !== -1 && (si !== lastSi || (capK !== lastCapK && capK >= 0 && lastCapK >= 0) || sig !== lastSig || M.pressed)) xfCapture(now);
+  lastSi = si; lastCapK = capK; lastSig = sig;
   drawBG(); drawTop();
   if (sc.quiz) { drawQuiz(); }
   else {
@@ -448,6 +528,7 @@ function loop(now) {
     ctx.restore();
     drawCaption(sc, p);
   }
+  xfApply(now);
   drawBar(sc);
   drawTip();
   canvas.style.cursor = hoverClickable ? 'pointer' : 'default';
