@@ -94,6 +94,35 @@ defineModule({
       }
     },
     {
+      title: 'Kontrol infeksi standar: sebelum, selama, sesudah', dur: 18,
+      caps: [
+        'Prinsip: standard precautions untuk semua pasien, termasuk HIV. Darah, saliva, dan cairan tubuh dianggap infeksius. Perawatan tidak boleh ditolak atau ditunda, dan risiko tertular lewat tusukan jarum sangat rendah (±0,3%).',
+        'Sebelum tindakan: instrumen kritis dan semikritis disterilkan di autoklaf, pasang barrier sekali pakai, air dental unit ≤ 500 CFU/mL (bedah pakai irigasi steril), sharps container dekat, karpul anestesi sekali pakai.',
+        'Operator: vaksin hepatitis B 3 dosis dan anti-HBs terkonfirmasi, kuku pendek, hand hygiene, APD lengkap (masker, kacamata pelindung atau face shield, gown, sarung tangan; bedah pakai double gloving). Selama tindakan: dental dam dan HVE (penyedot kuat).',
+        'Sesudah: jangan recapping dua tangan (pakai one-handed scoop), flushing saluran air 20–30 detik, handpiece diautoklaf, ganti barrier, disinfeksi permukaan, sterilisasi dengan indikator dan tes spora mingguan, lepas APD lalu hand hygiene.'
+      ],
+      ask: 'Berapa lama flushing saluran air dental unit antar-pasien?',
+      draw(G, p) {
+        const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const B = [
+          ['Prinsip', C.ok, ['Standard precautions untuk SEMUA', 'Darah, saliva, cairan tubuh = infeksius', 'Tidak boleh menolak atau menunda', 'Tusukan jarum ±0,3%']],
+          ['Sebelum', '#60A5FA', ['Instrumen steril (autoklaf)', 'Barrier sekali pakai', 'Air dental unit ≤ 500 CFU/mL', 'Bedah: irigasi steril', 'Sharps container dekat', 'Karpul sekali pakai']],
+          ['Operator & selama', C.warn, ['Vaksin hep B 3 dosis + anti-HBs', 'Hand hygiene, kuku pendek', 'Masker, face shield, gown, sarung tangan', 'Bedah: double gloving', 'Dental dam + HVE', 'Satu spuit satu pasien']],
+          ['Sesudah', C.rose, ['Tanpa recapping 2 tangan', 'Flushing 20–30 detik', 'Handpiece diautoklaf', 'Ganti barrier, disinfeksi', 'Tes spora mingguan', 'Lepas APD → hand hygiene']]
+        ];
+        B.forEach((b, i) => {
+          const on = i === k; const X = 70 + i * 290;
+          panel(X, 140, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? b[1] : C.border });
+          alpha(on ? 1 : 0.4, () => {
+            circle(X + 30, 172, 15, b[1]); text(String(i + 1), X + 30, 178, { size: 14, weight: 800, align: 'center', color: '#0F172A' });
+            text(b[0], X + 54, 178, { size: 17, weight: 700, color: b[1] });
+            let y = 202; b[2].forEach(l => { y += wrap('• ' + l, X + 18, y, 236, { size: 14, lh: 18 }) + 12; });
+          });
+          if (i < 3) arrow(X + 272, 320, X + 288, 320, { color: C.maroon2 });
+        });
+      }
+    },
+    {
       title: 'Coba sendiri: tertusuk jarum, apa yang dilakukan?', dur: 6, interactive: true,
       caps: 'Geser waktu sejak paparan. Lihat langkah yang harus sudah atau sedang dikerjakan. PEP = obat ARV setelah paparan untuk mencegah infeksi. Indikasi: tusukan jarum, luka alat tercemar, percikan darah ke mata/mulut, kulit tidak utuh.',
       init(S) {},
@@ -111,6 +140,35 @@ defineModule({
         panel(70, 452, 1150, 50, { fill: h > 72 ? '#3B0D0D' : h > 24 ? '#3B2A12' : '#052E1A', stroke: h > 72 ? C.bad : h > 24 ? C.warn : C.ok });
         text(msg, 645, 483, { size: 16, weight: 700, align: 'center' });
         text('Risiko ±0,3% per tusukan', 1200, 140, { size: 13, color: C.sub, align: 'right' });
+      }
+    },
+    {
+      title: 'PrEP: ARV sebelum paparan', dur: 16,
+      caps: [
+        'PrEP (pre-exposure prophylaxis) = ARV untuk orang HIV-negatif yang berisiko tinggi, supaya tidak terinfeksi sebelum ada paparan. PEP kebalikannya: ARV setelah paparan, ideal ≤ 24 jam, paling lambat 72 jam, selama 28 hari.',
+        'Tiga jenis PrEP: TDF/FTC 1 tablet tiap hari (seks dan jarum suntik bersama); TAF/FTC 1 tablet tiap hari (seks, tapi tidak untuk seks vaginal reseptif); cabotegravir suntik IM 600 mg, ulang 1 bulan, lalu tiap 2 bulan.',
+        'Sebelum mulai: pastikan tes HIV negatif, cek kreatinin (creatinine clearance), dan kolesterol serta trigliserida untuk TAF/FTC. Tenofovir bisa mengganggu ginjal (gagal ginjal akut, sindrom Fanconi); suntikan bisa nyeri dan bengkak.',
+        'Kekurangan: butuh kepatuhan dan pemantauan rutin, dan perlindungan PrEP oral berkurang 7–10 hari setelah dihentikan. TDF/FTC umumnya aman saat hamil dan menyusui.'
+      ],
+      ask: 'Apa beda PrEP dan PEP?',
+      draw(G, p) {
+        const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        // timeline
+        const Y = 170;
+        line(110, Y, 1170, Y, C.border, 4);
+        const ex = 640; circle(ex, Y, 13, C.bad); text('paparan', ex, Y - 22, { size: 14, weight: 700, color: C.bad, align: 'center' });
+        alpha(k === 0 ? 1 : 0.6, () => {
+          rr(130, Y - 14, 480, 28, 14); ctx.fillStyle = rgba('#34D399', 0.35); ctx.fill(); text('PrEP: sebelum, untuk orang HIV-negatif berisiko', 370, Y + 40, { size: 14, weight: 700, color: C.ok, align: 'center' });
+          rr(670, Y - 14, 480, 28, 14); ctx.fillStyle = rgba('#FBBF24', 0.3); ctx.fill(); text('PEP: sesudah, ≤ 24 jam ideal, maks 72 jam, 28 hari', 910, Y + 40, { size: 14, weight: 700, color: C.warn, align: 'center' });
+        });
+        const T = [['TDF/FTC', 'TDF 300 mg + FTC 200 mg', '1 tablet tiap hari', 'Seks dan jarum suntik bersama'], ['TAF/FTC', 'TAF 25 mg + FTC 200 mg', '1 tablet tiap hari', 'Seks; tidak untuk seks vaginal reseptif'], ['Cabotegravir', 'Suntik IM 600 mg', 'Awal, 1 bulan, lalu tiap 2 bulan', 'Seks']];
+        alpha(k >= 1 ? 1 : 0.35, () => T.forEach((r, i) => { const X = 70 + i * 250; const on = k === 1; panel(X, 236, 236, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); text(r[0], X + 16, 268, { size: 17, weight: 700, color: C.rose }); let y = 284; [r[1], r[2]].forEach(l => { y += wrap(l, X + 16, y, 206, { size: 14, lh: 18 }) + 10; }); text('Untuk mencegah', X + 16, y + 20, { size: 12, color: C.sub }); wrap(r[3], X + 16, y + 28, 206, { size: 14, lh: 18, color: C.ok }); }));
+        alpha(k >= 2 ? 1 : 0.35, () => {
+          const on = k >= 2; panel(830, 236, 390, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? (k === 3 ? C.warn : C.maroon2) : C.border });
+          const L = k === 3 ? ['Kekurangan', ['Butuh kepatuhan', 'Pemeriksaan dan pemantauan rutin', 'Oral: perlindungan turun 7–10 hari setelah berhenti', 'TDF/FTC umumnya aman saat hamil/menyusui']] : ['Cek sebelum & efek samping', ['Tes HIV harus negatif', 'Kreatinin (creatinine clearance)', 'Kolesterol + trigliserida (TAF/FTC)', 'Tenofovir: ginjal (AKI, sindrom Fanconi)', 'Suntik: nyeri, merah, bengkak']];
+          text(L[0], 850, 268, { size: 17, weight: 700, color: k === 3 ? C.warn : C.rose });
+          let y = 286; L[1].forEach(l => { y += wrap('• ' + l, 850, y, 350, { size: 14, lh: 18 }) + 10; });
+        });
       }
     },
     {
@@ -179,6 +237,8 @@ defineModule({
     { q: 'Pengganti klaritromisin yang lebih aman pada pasien ARV adalah…', o: ['Eritromisin', 'Amoksisilin atau azitromisin', 'Ketokonazol', 'Pethidin', 'Steroid dosis tinggi'], a: 1, ex: ['Eritromisin masalahnya sama: kadarnya naik dengan PI dan turun dengan efavirenz.', 'Amoksisilin atau azitromisin jadi pilihan lebih aman di tabel interaksi ARV, karena klaritromisin naik dengan PI.', 'Ketokonazol antijamur yang juga naik dengan PI; penggantinya flukonazol atau nistatin.', 'Pethidin opioid yang justru dihindari; bukan antibiotik.', 'Steroid dosis tinggi malah menumpuk dengan ritonavir dan menekan adrenal; bukan antibiotik.'] },
     { q: 'Batas waktu PEP setelah tertusuk jarum adalah…', o: ['Ideal ≤ 24 jam, paling lambat 72 jam, diminum 28 hari', 'Kapan saja dalam sebulan', 'Ideal 1 minggu', 'Hanya bila sumber positif setelah 1 bulan', 'Tidak perlu PEP'], a: 0, ex: ['PEP ideal ≤24 jam, paling lambat 72 jam; ARV 2 atau 3 obat (sesuai berat paparan) diminum 28 hari.', 'Batasnya 72 jam, bukan sebulan; lewat dari itu sudah terlambat.', 'Seminggu sudah lewat batas 72 jam.', 'Jangan tunggu sebulan; status sumber dites saat 1–2 jam pertama, PEP ideal ≤24 jam.', 'Tusukan jarum termasuk indikasi PEP, bersama luka alat tercemar dan percikan darah ke mata/mulut.'] },
     { q: 'Langkah pertama setelah tertusuk jarum adalah…', o: ['Memeras luka kuat-kuat', 'Cuci luka; bilas mata/mukosa 10–15 menit tanpa diperas atau digosok', 'Langsung tes HIV 3 bulan kemudian', 'Diam saja', 'Mengisap luka'], a: 1, ex: ['Luka jangan diperas atau digosok, cukup dicuci.', '0–15 menit: cuci luka; bilas mata/mukosa 10–15 menit, tanpa diperas atau digosok.', 'Tes ulang HIV (bulan ke-3, 6, 12) itu tindak lanjut terakhir, bukan langkah pertama.', 'Tidak boleh diam: setelah cuci luka harus lapor dan nilai dalam 1–2 jam.', 'Mengisap luka tidak ada di urutan materi; langkah pertama cuci luka tanpa diperas.'] },
+    { q: 'Flushing saluran air dental unit antar-pasien dilakukan minimal…', o: ['5 detik', '20–30 detik', '5 menit', 'Hanya akhir hari', 'Tidak perlu'], a: 1, ex: ['5 detik terlalu singkat; standarnya minimal 20–30 detik.', 'Benar: flushing air dan udara 20–30 detik antar-pasien di semua saluran yang masuk mulut.', '5 menit tidak disebut; yang diminta 20–30 detik tiap ganti pasien.', 'Flushing dilakukan antar-pasien, bukan hanya di akhir hari.', 'Flushing wajib supaya saluran yang masuk mulut tetap bersih.'] },
+    { q: 'PrEP berbeda dari PEP karena PrEP…', o: ['Diberikan setelah tertusuk jarum', 'Diberikan pada orang HIV-negatif berisiko tinggi sebelum paparan', 'Hanya untuk pasien AIDS', 'Pengganti vaksin hepatitis B', 'Diminum 28 hari saja'], a: 1, ex: ['ARV setelah tertusuk jarum itu PEP, bukan PrEP.', 'Benar: PrEP dipakai orang HIV-negatif berisiko tinggi untuk mencegah infeksi sebelum paparan.', 'PrEP justru untuk orang yang belum terinfeksi; tes HIV harus negatif dulu.', 'PrEP adalah ARV untuk HIV, tidak ada hubungannya dengan vaksin hepatitis B.', '28 hari itu lama PEP; PrEP oral diminum 1 tablet tiap hari.'] },
     { q: 'Diagnosis kerja pasien SK 11 adalah…', o: ['Abses periapikal 48', 'Perikoronitis berulang gigi 48', 'Kandidiasis', 'NUG', 'Sarkoma Kaposi'], a: 1, ex: ['Abses periapikal cuma DD; butuh gigi nonvital, perkusi +, radiolusen.', 'Perikoronitis berulang 48: gigi erupsi sebagian, operkulum meradang, gusi bengkak berulang, bau mulut.', 'Kandidiasis butuh plak putih/bercak merah, tidak ada pada pasien SK 11.', 'NUG butuh nekrosis papila yang nyeri dan bau, tidak ada pada pasien ini.', 'Sarkoma Kaposi berupa lesi ungu-merah, tidak ditemukan pada pasien.'] },
     { q: 'Pada pasien SK 11, antibiotik diberikan bila…', o: ['Selalu karena HIV', 'Infeksi menyebar', 'CD4 520', 'Sebelum scaling', 'Pasien minta'], a: 1, ex: ['Antibiotik rutin tanpa indikasi justru termasuk yang dihindari.', 'Antibiotik diberikan bila infeksi menyebar, bersama cabut/operkulektomi dan analgesik.', 'CD4+ 520 = imun relatif baik, bukan alasan antibiotik.', 'Scaling bukan indikasi antibiotik; profilaksis tidak rutin karena HIV saja.', 'Permintaan pasien bukan indikasi; antibiotik hanya bila ada indikasi klinis.'] }
   ]

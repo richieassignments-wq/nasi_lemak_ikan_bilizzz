@@ -40,6 +40,42 @@ defineModule({
       }
     },
     {
+      title: 'Coba sendiri: alur tes HIV A1, A2, A3', dur: 6, interactive: true,
+      caps: 'Klik tiap tes untuk mengganti hasilnya. Tes antibodi dikerjakan berurutan: A1 nonreaktif berhenti di situ; A1 reaktif lanjut A2; dua-duanya reaktif lanjut A3. Bila A1 reaktif tapi A2 nonreaktif, A1 dan A2 diulang dulu.',
+      ask: 'Kapan hasil tes HIV dinyatakan positif menurut alur A1, A2, A3?',
+      init(S) { S.r = [true, true, true]; },
+      draw(G, p, t, S) {
+        if (!S.r) S.r = [true, true, true];
+        const [a1, a2, a3] = S.r;
+        const one = a1 !== a2;
+        const need3 = a1 || a2;
+        const names = ['A1', 'A2', 'A3'];
+        names.forEach((n, i) => {
+          const off = i === 2 && !need3;
+          alpha(off ? 0.35 : 1, () => {
+            if (ui.button('t' + i, 90 + i * 220, 140, 200, 52, n + ': ' + (S.r[i] ? 'reaktif' : 'nonreaktif'), { active: S.r[i], size: 15 })) S.r[i] = !S.r[i];
+          });
+          if (i < 2) arrow(292 + i * 220, 166, 308 + i * 220, 166, { color: C.maroon2 });
+        });
+        let res, col, why;
+        if (!a1 && !a2) { res = 'HIV negatif (nonreaktif)'; col = C.ok; why = 'A1 nonreaktif: hasil nonreaktif, A2 dan A3 tidak perlu. Bila ini hasil ulangan, A1 dan A2 sama-sama nonreaktif juga berarti negatif.'; }
+        else if (a1 && a2 && a3) { res = 'HIV positif'; col = C.bad; why = 'A1, A2, dan A3 seluruhnya reaktif. Hanya pola ini yang dinyatakan HIV positif.'; }
+        else if (one && !a3) { res = 'Berisiko'; col = C.warn; why = 'Hanya salah satu dari A1 atau A2 yang reaktif, sedangkan A3 nonreaktif. Hasilnya tidak konsisten.'; }
+        else { res = 'Indeterminate'; col = C.warn; why = 'Pola ketiga tes tidak memenuhi kriteria HIV positif maupun HIV negatif.'; }
+        if (a1 && !a2) { panel(90, 212, 640, 44, { fill: '#3B2A12', stroke: C.warn }); text('A1 reaktif, A2 nonreaktif → ulang A1 dan A2. Anggap tombol = hasil ulangan.', 108, 240, { size: 14, color: C.warn }); }
+        panel(90, 272, 640, 228, { fill: C.panel, stroke: col });
+        text('Hasil', 112, 306, { size: 14, color: C.sub });
+        text(res, 112, 348, { size: 30, weight: 800, color: col });
+        wrap(why, 112, 372, 596, { size: 16, lh: 22 });
+        text('Positif = A1 + A2 + A3 semuanya reaktif', 112, 482, { size: 13, color: C.dim });
+        panel(760, 140, 460, 360, { fill: C.panel });
+        text('Tes lain yang perlu dikenal', 780, 172, { size: 16, weight: 700, color: C.rose });
+        const L = [['ELISA', 'skrining antibodi; positif diulang, lalu dikonfirmasi'], ['Western blot', 'konfirmasi; ELISA + Western blot akurasi > 99%'], ['ELISA saliva', 'alternatif, sensitivitas 98%'], ['Ag/Ab combo', 'antigen p24 + antibodi sekaligus; penting di fase akut saat antibodi belum terbentuk'], ['PCR viral load', 'RNA HIV 40 sampai > 750.000 kopi/mL; pantau respons terapi']];
+        let y = 196;
+        L.forEach(l => { text(l[0], 780, y + 14, { size: 14, weight: 700 }); y += wrap(l[1], 910, y, 290, { size: 13, lh: 17, color: C.sub }) + 12; });
+      }
+    },
+    {
       title: 'Coba sendiri: stadium CDC 2014', dur: 5, interactive: true,
       caps: 'Geser jumlah CD4+. Perhatikan stadium CDC 2014 dan apa artinya untuk perawatan gigi. Pasien skenario punya CD4+ 520.',
       init(S) {},
@@ -137,6 +173,7 @@ defineModule({
   ],
   quiz: [
     { q: 'Viral load tidak terdeteksi berarti…', o: ['Pasien sembuh total', 'ART efektif, virus masih ada', 'CD4 pasti < 200', 'Tes HIV negatif', 'Harus berhenti ARV'], a: 1, ex: ['Tidak sembuh; viral load tak terdeteksi artinya ART efektif tapi virus masih ada.', 'ART efektif menekan virus sampai tidak terdeteksi, tapi virus masih ada di tubuh, jadi ARV tetap diminum.', 'CD4 <200 itu kriteria AIDS; dengan ART efektif CD4+ justru pulih.', 'Viral load tak terdeteksi bukan berarti tes HIV negatif; virusnya masih ada.', 'Jangan pernah suruh pasien berhenti ARV; viral load tak terdeteksi justru tanda ARV berhasil.'] },
+    { q: 'Menurut alur A1, A2, A3, seseorang dinyatakan HIV positif bila…', o: ['A1 reaktif saja', 'A1, A2, dan A3 seluruhnya reaktif', 'A1 dan A2 reaktif, A3 nonreaktif', 'Salah satu dari A1 atau A2 reaktif', 'A1 nonreaktif'], a: 1, ex: ['A1 reaktif baru alasan lanjut ke A2, belum bisa disebut positif.', 'Benar: HIV positif hanya bila ketiga tes antibodi (A1, A2, A3) reaktif.', 'Pola ini tidak memenuhi kriteria positif maupun negatif, jadi indeterminate.', 'Bila cuma salah satu yang reaktif dan A3 nonreaktif, hasilnya berisiko, bukan positif.', 'A1 nonreaktif berarti hasil nonreaktif; tes berhenti di situ.'] },
     { q: 'Pasien dengan CD4+ 520 sel/mm³ termasuk stadium CDC 2014…', o: ['Stadium 0', 'Stadium 1', 'Stadium 2', 'Stadium 3', 'Tidak diketahui'], a: 1, ex: ['Stadium 0 itu infeksi awal dengan riwayat tes terdokumentasi, bukan berdasarkan CD4 520.', 'CD4+ ≥500 (≥26%) = stadium 1 CDC 2014, fungsi imun relatif terjaga.', 'Stadium 2 untuk CD4+ 200–499; pasien 520 sudah di atas batas itu.', 'Stadium 3 (AIDS) untuk CD4+ <200 atau kondisi penentu AIDS.', '"Tidak diketahui" dipakai bila data tidak cukup; di sini CD4+ sudah diketahui 520.'] },
     { q: 'Lesi mulut mulai muncul pada stadium klinis WHO…', o: ['1', '2', '3', '4', 'Tidak pernah'], a: 1, ex: ['Stadium 1 asimtomatik atau cuma limfadenopati generalisata persisten, belum ada lesi mulut.', 'Stadium 2 sudah muncul keilitis angularis dan ulkus mulut berulang, jadi petunjuk awal imun turun.', 'Stadium 3 memang ada kandidiasis oral menetap dan OHL, tapi lesi mulut sudah muncul sejak stadium 2.', 'Stadium 4 (AIDS) bukan awal munculnya lesi mulut; lesi sudah ada sejak stadium 2.', 'Salah: lesi mulut justru sering jadi petunjuk awal turunnya imunitas pada HIV.'] },
     { q: 'Plak putih bergaris di tepi lateral lidah yang tidak bisa dikerok, disebabkan EBV, adalah…', o: ['Kandidiasis pseudomembranosa', 'Oral hairy leukoplakia', 'Sarkoma Kaposi', 'LGE', 'NUG'], a: 1, ex: ['Kandidiasis pseudomembranosa plak putihnya bisa dikerok, sedangkan OHL tidak.', 'OHL: plak putih bergaris di tepi lateral lidah, tidak bisa dikerok, akibat EBV; biasanya tanpa terapi.', 'Sarkoma Kaposi berupa makula/nodul ungu-merah, sering di palatum, akibat HHV-8.', 'LGE berupa garis eritem di tepi gusi, bukan plak putih di lidah.', 'NUG berupa nekrosis papila gusi yang nyeri dan bau, bukan plak putih di lidah.'] },
