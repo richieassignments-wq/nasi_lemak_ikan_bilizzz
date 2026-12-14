@@ -145,15 +145,6 @@
     button.cta:hover { transform: translateY(-2px); box-shadow: 0 10px 0 #743449, 0 22px 38px rgba(155, 79, 103, 0.4); filter: brightness(1.05); }
     button.cta:active { transform: translateY(6px); box-shadow: 0 2px 0 #743449, 0 6px 14px rgba(155, 79, 103, 0.25); }
 
-    .resume-btn {
-      display: none; align-items: center; gap: 6px;
-      font: 700 14px "Plus Jakarta Sans", system-ui, sans-serif;
-      color: var(--rose); background: rgba(255,255,255,0.9);
-      border: 1.5px solid var(--pink); border-radius: 16px;
-      padding: 14px 20px; text-decoration: none;
-      transition: transform .15s ease, border-color .15s ease, background .15s ease;
-    }
-    .resume-btn:hover { transform: translateY(-2px); border-color: var(--rose2); background: #fff; }
 
     .chips {
       display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 26px;
@@ -228,7 +219,6 @@
 
     <div class="cta-row">
       <button class="cta" id="go" type="button">Click to begin →</button>
-      <a class="resume-btn" id="resume" href="#">Lanjutkan modul</a>
     </div>
 
     <div class="chips">
@@ -249,20 +239,6 @@
       var drop = document.getElementById('drop'), toast = document.getElementById('toast');
       var done = false, sips = 0;
 
-      // Progress check
-      try {
-        var st = JSON.parse(localStorage.getItem('ikgk6_progress_v1') || '{}');
-        var keys = Object.keys(st).filter(function (k) { return /^sk\d+[a-z]$/i.test(k); });
-        if (keys.length) {
-          var passed = keys.filter(function (k) { return st[k] && st[k].bestScore != null; }).length;
-          if (st._last) {
-            var res = document.getElementById('resume');
-            res.href = st._last + '.html';
-            res.textContent = 'Lanjutkan ' + st._last.toUpperCase() + ' →';
-            res.style.display = 'inline-flex';
-          }
-        }
-      } catch (_) {}
 
       // Interactive card tilt
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
