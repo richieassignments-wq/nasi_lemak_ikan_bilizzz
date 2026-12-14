@@ -253,7 +253,6 @@
         var keys = Object.keys(st).filter(function (k) { return /^sk\d+[a-z]$/i.test(k); });
         if (keys.length) {
           var passed = keys.filter(function (k) { return st[k] && st[k].bestScore != null; }).length;
-          document.getElementById('pnote').textContent = 'Progres tersimpan: ' + keys.length + '/40 modul dibuka · ' + passed + ' kuis selesai';
           if (st._last) {
             var res = document.getElementById('resume');
             res.href = st._last + '.html';
