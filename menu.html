@@ -232,7 +232,6 @@
         <a href="#sk10" data-sk="sk10">SK 10</a>
         <a href="#sk11" data-sk="sk11">SK 11</a>
         <a href="#sk12" data-sk="sk12">SK 12</a>
-        <button class="filter-pill" id="todoFilter" type="button">Belum selesai</button>
       </div>
       <div class="search-wrap">
         <input class="search-box" id="search" type="search" placeholder="Cari topik, obat, penyakit… (tekan /)" autocomplete="off">
@@ -250,7 +249,7 @@
     <section id="sk12"><div class="skhead"><span class="sknum">SK 12</span><h2>Hepar dan gastrointestinal</h2><span class="count">7 modul</span></div><div class="grid"><a class="card" href="sk12a.html"><div class="code">SK12-A</div><h3>Hepatitis virus: lima virus, satu organ</h3><ol><li>Hati: organ yang kerjanya banyak</li><li>Siapa sebenarnya yang merusak hepatosit?</li><li>Coba sendiri: kenali lima virus hepatitis</li><li>Hepatitis A: membaca grafik perjalanannya</li><li>Hepatitis D menumpang pada hepatitis B</li><li>Tatalaksana hepatitis</li></ol><div class="meta"><span>6 scene</span><span>1 coba sendiri</span><span>8 soal</span></div></a><a class="card" href="sk12b.html"><div class="code">SK12-B</div><h3>Alkohol, perlemakan hati, dan sirosis</h3><ol><li>Alcoholic liver disease: dari gelas ke hati</li><li>NAFLD: lemak menumpuk tanpa alkohol</li><li>Sirosis: jaringan parut mengubah hati</li><li>Coba sendiri: tebak jenis sirosis dari nodulnya</li><li>Tatalaksana medis ALD, NAFLD, dan sirosis</li><li>Coba sendiri: periksa pasien kelainan hepar</li></ol><div class="meta"><span>6 scene</span><span>2 coba sendiri</span><span>8 soal</span></div></a><a class="card" href="sk12c.html"><div class="code">SK12-C</div><h3>Pasien penyakit hati di kursi gigi</h3><ol><li>Sebelum menyentuh pasien: konsul dan lab</li><li>Coba sendiri: status hepatitis pasien, apa yang diubah?</li><li>Kenapa pasien hati gampang berdarah?</li><li>Obat: hati sakit, efek obat sulit ditebak</li><li>Paparan virus hepatitis di klinik gigi</li><li>Coba sendiri: tertusuk jarum, perlu HBIG?</li><li>Kegawatdaruratan dan rujukan</li></ol><div class="meta"><span>7 scene</span><span>2 coba sendiri</span><span>8 soal</span></div></a><a class="card" href="sk12d.html"><div class="code">SK12-D</div><h3>GERD, ulkus peptikum, dan kolitis karena antibiotik</h3><ol><li>Kelainan gastrointestinal: dari mulut sampai anus</li><li>Coba sendiri: ulkus peptikum, agresif vs protektif</li><li>Ulkus lambung vs ulkus duodenum</li><li>GERD: asam naik, gigi ikut terkikis</li><li>Kolitis pseudomembranosa: efek samping antibiotik</li><li>Diagnosis dan terapi GERD serta ulkus peptikum</li></ol><div class="meta"><span>6 scene</span><span>1 coba sendiri</span><span>9 soal</span></div></a><a class="card" href="sk12e.html"><div class="code">SK12-E</div><h3>IBD, mulut sebagai petunjuk, dan pasien GI di kursi gigi</h3><ol><li>IBD: barrier usus jebol, imun bereaksi berlebihan</li><li>Coba sendiri: kolitis ulseratif atau Crohn?</li><li>Crohn mengganggu penyerapan nutrisi</li><li>Coba sendiri: mulut sebagai petunjuk penyakit GI</li><li>Tatalaksana IBD: bertingkat</li><li>Pasien GI di kursi gigi</li><li>Kegawatdaruratan pada pasien GI</li></ol><div class="meta"><span>7 scene</span><span>2 coba sendiri</span><span>9 soal</span></div></a><a class="card" href="sk12f.html"><div class="code">SK12-F</div><h3>Kasus SK 12: bibir bengkak dan nyeri perut</h3><ol><li>Pasien 1 datang: bibir bengkak dan nyeri perut</li><li>Diagnosis pasien 1: penyakit Crohn</li><li>Tatalaksana pasien 1</li><li>Pasien 2: adiknya ingin cabut gigi</li><li>Diagnosis pasien 2: hepatitis alkoholik</li><li>Coba sendiri: amankah scaling hari ini?</li><li>Tatalaksana pasien 2</li></ol><div class="meta"><span>7 scene</span><span>1 coba sendiri</span><span>9 soal</span></div></a><a class="card" href="sk12g.html"><div class="code">SK12-G</div><h3>Memeriksa pasien hepar dan GI: anamnesis sampai penunjang</h3><ol><li>Kerangka pemeriksaan subjektif</li><li>Coba sendiri: susun OLD CARTS untuk disfagia</li><li>Panduan klinis per keluhan GI</li><li>Coba sendiri: pasien bilang begini, lu ngapain?</li><li>Penunjang kolitis pseudomembranosa dan IBD</li><li>Coba sendiri: pilih pemeriksaan penunjangnya</li><li>Coba sendiri: pasien minum obat lambung</li></ol><div class="meta"><span>7 scene</span><span>4 coba sendiri</span><span>10 soal</span></div></a></div></section>
     <div class="empty-state" id="emptyState">
       <h3>Tidak ada modul yang cocok</h3>
-      <p>Coba kata kunci lain atau matikan filter "Belum selesai".</p>
+      <p>Coba kata kunci lain.</p>
     </div>
   </main>
 
@@ -259,46 +258,16 @@
 
   <script>
     (function () {
-      var STORE_KEY = 'ikgk6_progress_v1';
-      var store = {};
-      try { store = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (_) {}
-
       var cards = Array.from(document.querySelectorAll('.card'));
       var sections = Array.from(document.querySelectorAll('main section'));
-      var completed = 0;
 
-      // Enhance cards with badges, CTA arrow, and progress bar
+      // Enhance cards with CTA arrow
       cards.forEach(function (card, idx) {
-        var href = card.getAttribute('href') || '';
-        var slug = href.replace('.html', '').toLowerCase();
-        card.dataset.slug = slug;
-        card.dataset.rawHtml = card.innerHTML;
-
         var codeEl = card.querySelector('.code');
         var top = document.createElement('div');
         top.className = 'card-top';
         codeEl.parentNode.insertBefore(top, codeEl);
         top.appendChild(codeEl);
-
-        var rec = store[slug];
-        var scenesTotal = parseInt((card.querySelector('.meta span') || {}).textContent || '6', 10) || 6;
-        var pct = 0;
-        if (rec) {
-          if (rec.bestScore != null) {
-            completed++;
-            pct = 100;
-            var b = document.createElement('span');
-            b.className = 'badge-done';
-            b.textContent = '✓ Skor ' + rec.bestScore + '/' + (rec.totalQ || '?');
-            top.appendChild(b);
-          } else if (rec.visited && rec.visited.length) {
-            pct = Math.min(95, Math.round((rec.visited.length / scenesTotal) * 100));
-            var bp = document.createElement('span');
-            bp.className = 'badge-prog';
-            bp.textContent = rec.visited.length + '/' + scenesTotal + ' scene';
-            top.appendChild(bp);
-          }
-        }
 
         var meta = card.querySelector('.meta');
         if (meta) {
@@ -307,11 +276,6 @@
           cta.textContent = 'Buka →';
           meta.appendChild(cta);
         }
-
-        var bar = document.createElement('div');
-        bar.className = 'card-bar';
-        bar.innerHTML = '<i style="width:' + pct + '%"></i>';
-        card.appendChild(bar);
 
         // staggered reveal
         card.style.transitionDelay = Math.min(idx % 8, 7) * 35 + 'ms';
@@ -343,9 +307,7 @@
       // Search & Filter
       var search = document.getElementById('search');
       var clearBtn = document.getElementById('clearSearch');
-      var todoBtn = document.getElementById('todoFilter');
       var empty = document.getElementById('emptyState');
-      var onlyTodo = false;
 
       function applyFilter() {
         var q = search.value.trim().toLowerCase();
@@ -357,10 +319,8 @@
           var visSec = 0;
           secCards.forEach(function (c) {
             var txt = c.textContent.toLowerCase();
-            var isDone = !!c.querySelector('.badge-done');
             var matchQ = !q || txt.indexOf(q) !== -1;
-            var matchTodo = !onlyTodo || !isDone;
-            var show = matchQ && matchTodo;
+            var show = matchQ;
             c.classList.toggle('hidden', !show);
             if (show) { c.classList.add('vis'); visSec++; visTotal++; }
           });
@@ -371,11 +331,6 @@
 
       search.addEventListener('input', applyFilter);
       clearBtn.addEventListener('click', function () { search.value = ''; applyFilter(); search.focus(); });
-      todoBtn.addEventListener('click', function () {
-        onlyTodo = !onlyTodo;
-        todoBtn.classList.toggle('active', onlyTodo);
-        applyFilter();
-      });
       document.addEventListener('keydown', function (e) {
         if (e.key === '/' && document.activeElement !== search) { e.preventDefault(); search.focus(); }
       });
