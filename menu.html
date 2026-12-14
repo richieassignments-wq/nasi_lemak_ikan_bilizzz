@@ -218,23 +218,6 @@
         <span class="tag"><i></i>IKGK 6 · SK 7–12 · MOTION STUDIO</span>
         <h1>Animasi belajar interaktif</h1>
       </div>
-      <div class="dash" id="dash">
-        <div class="ring-wrap">
-          <svg viewBox="0 0 64 64">
-            <circle cx="32" cy="32" r="26" fill="none" stroke="#24334F" stroke-width="6"/>
-            <circle id="ringArc" cx="32" cy="32" r="26" fill="none" stroke="#34D399" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36"/>
-          </svg>
-          <div class="ring-pct" id="ringPct">0%</div>
-        </div>
-        <div class="dash-info">
-          <div class="dash-title">Progres Belajar</div>
-          <div class="dash-stat" id="dashStat">0 / 40 modul selesai</div>
-          <div class="dash-actions">
-            <a class="btn-sm pri" id="lastBtn" href="sk7a.html">Mulai SK7-A →</a>
-            <button class="btn-sm" id="resetProg" type="button" style="display:none">Reset</button>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="how"><b>Cara pakai:</b> tiap modul jalan otomatis scene per scene (bisa pause, mundur, <b>geser timeline</b>, atur kecepatan, atau tekan <b>M</b> untuk lompat scene). Scene <b>"Coba sendiri"</b> bisa diklik &amp; digeser. Pertanyaan <b>INGAT-INGAT</b> dijawab di <b>Cek Ingatan</b> di akhir modul.</div>
@@ -333,26 +316,6 @@
         // staggered reveal
         card.style.transitionDelay = Math.min(idx % 8, 7) * 35 + 'ms';
       });
-
-      // Dashboard ring
-      var pctAll = Math.round((completed / 40) * 100);
-      var circ = 2 * Math.PI * 26;
-      document.getElementById('ringArc').style.strokeDashoffset = (circ * (1 - completed / 40)).toFixed(2);
-      document.getElementById('ringPct').textContent = pctAll + '%';
-      document.getElementById('dashStat').textContent = completed + ' / 40 modul selesai';
-      if (store._last) {
-        var lb = document.getElementById('lastBtn');
-        lb.href = store._last + '.html';
-        lb.textContent = 'Lanjutkan ' + store._last.toUpperCase() + ' →';
-      }
-      if (Object.keys(store).length) {
-        var rb = document.getElementById('resetProg');
-        rb.style.display = 'inline-flex';
-        rb.addEventListener('click', function () {
-          localStorage.removeItem(STORE_KEY);
-          location.reload();
-        });
-      }
 
       // IntersectionObserver for smooth reveal + active SK tab highlight
       if ('IntersectionObserver' in window) {
