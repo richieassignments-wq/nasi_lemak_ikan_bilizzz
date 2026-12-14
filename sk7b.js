@@ -206,12 +206,25 @@ defineModule({
       draw(G, p) {
         drawCascade(1, new Set());
         const k = Math.min(2, Math.floor(p * 3 * 0.999));
-        ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = C.rose;
+        const lp = (p * 3) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 220);
+        ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = rgba(C.rose, pulse);
         if (k === 0) { rr(462, 112, 236, 176, 18); ctx.stroke(); rr(52, 372, 756, 116, 18); ctx.stroke(); }
         if (k === 1) { rr(52, 112, 316, 246, 18); ctx.stroke(); rr(52, 372, 756, 116, 18); ctx.stroke(); }
         ctx.restore();
         const rows = [['PT / INR', 'Ekstrinsik + bersama', 'PT 11–13 dtk · INR 1,0'], ['aPTT', 'Intrinsik + bersama', '15–35 dtk'], ['Trombosit, bleeding time, PFA-100', 'Hemostasis primer', '150.000–450.000/mm³ · Ivy 1–6 mnt']];
-        rows.forEach((r, i) => { const on = i === k; panel(840, 140 + i * 120, 380, 104, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); text(r[0], 860, 172 + i * 120, { size: 17, weight: 700, color: on ? C.rose : C.text }); text(r[1], 860, 198 + i * 120, { size: 14, color: C.sub }); text(r[2], 860, 224 + i * 120, { size: 14 }); });
+        rows.forEach((r, i) => {
+          const on = i === k;
+          const pop = on ? seg(lp, 0, 0.22) : 1;
+          const ox = on ? (1 - pop) * 18 : 0;
+          alpha(on ? 1 : 0.48, () => {
+            panel(840 + ox, 140 + i * 120, 380, 104, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border });
+            if (on) circle(826 + ox, 192 + i * 120, 5 + 2 * pulse, C.rose);
+            text(r[0], 860 + ox, 172 + i * 120, { size: 17, weight: 700, color: on ? C.rose : C.text });
+            text(r[1], 860 + ox, 198 + i * 120, { size: 14, color: C.sub });
+            text(r[2], 860 + ox, 224 + i * 120, { size: 14 });
+          });
+        });
       }
     },
     {

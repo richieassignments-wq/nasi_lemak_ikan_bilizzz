@@ -105,8 +105,31 @@ defineModule({
       ask: 'Sejak stadium WHO berapa lesi mulut mulai muncul?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const W = [['1', 'Asimtomatik', ['Tanpa gejala', 'Limfadenopati generalisata persisten'], []], ['2', 'Ringan', ['BB turun < 10%', 'ISPA atas berulang', 'Herpes zoster'], ['Keilitis angularis', 'Ulkus mulut berulang']], ['3', 'Lanjut', ['BB turun > 10%, diare kronis', 'Demam > 1 bulan, TB paru', 'Anemia, neutropenia'], ['Kandidiasis oral menetap', 'OHL', 'NUG / NUP']], ['4', 'AIDS', ['Wasting, PCP', 'TB ekstraparu, toksoplasmosis', 'Ensefalopati, limfoma'], ['Kandidiasis esofagus', 'Sarkoma Kaposi']]];
-        W.forEach((w, i) => { const on = i <= k; const X = 70 + i * 290; panel(X, 140, 270, 360, { fill: i === k ? '#2A1A24' : C.panel, stroke: i === k ? C.maroon2 : C.border }); alpha(on ? 1 : 0.3, () => { text('Stadium ' + w[0], X + 135, 174, { size: 18, weight: 800, align: 'center', color: C.rose }); text(w[1], X + 135, 198, { size: 14, align: 'center', color: C.sub }); let y = 226; w[2].forEach(l => { y += wrap('• ' + l, X + 16, y, 240, { size: 13, lh: 17 }) + 6; }); if (w[3].length) { y += 6; text('Mulut', X + 16, y + 12, { size: 13, weight: 700, color: C.warn }); y += 22; w[3].forEach(l => { pill(l, X + 16, y + 10, { size: 12, fill: '#3B2A12', stroke: C.warn }); y += 32; }); } }); });
+        W.forEach((w, i) => {
+          const on = i <= k, cur = i === k;
+          const X = 70 + i * 290, lift = cur ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          if (i < 3) arrow(X + 272, 320, X + 288, 320, { p: i < k ? 1 : 0, color: C.maroon2, head: 7 });
+          alpha(on ? 1 : 0.28, () => {
+            panel(X, 140 + lift, 270, 360, { fill: cur ? '#2A1A24' : C.panel, stroke: cur ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            text('Stadium ' + w[0], X + 135, 174 + lift, { size: 18, weight: 800, align: 'center', color: cur ? C.rose : C.sub });
+            text(w[1], X + 135, 198 + lift, { size: 14, align: 'center', color: C.sub });
+            let y = 226 + lift;
+            w[2].forEach((l, j) => {
+              const ba = cur ? seg(lp, j * 0.1, j * 0.1 + 0.2) : 1;
+              alpha(ba, () => { y += wrap('• ' + l, X + 16, y, 240, { size: 13, lh: 17 }) + 6; });
+            });
+            if (w[3].length) {
+              const ma = cur ? seg(lp, 0.35, 0.6) : 1;
+              alpha(ma, () => {
+                y += 6; text('Mulut', X + 16, y + 12, { size: 13, weight: 700, color: C.warn }); y += 22;
+                w[3].forEach(l => { pill(l, X + 16, y + 10, { size: 12, fill: '#3B2A12', stroke: C.warn }); y += 32; });
+              });
+            }
+          });
+        });
       }
     },
     {

@@ -176,17 +176,36 @@ defineModule({
       ask: 'Obat apa yang menjadi terapi utama kolitis ulseratif?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const T = [['Lini 1', '5-ASA'], ['Lini 1', 'Kortikosteroid'], ['Lini 2–3', 'Imunomodulator · Biologis'], ['Tambahan', 'Antibiotik · Bedah']];
-        T.forEach((s, i) => { const X = 70, Y = 470 - i * 84, w = 220 + i * 40; alpha(i <= k ? 1 : 0.3, () => { panel(X, Y, w, 70, { fill: i === k ? C.maroon : C.panel, stroke: i === k ? C.rose : C.border }); text(s[0], X + 16, Y + 28, { size: 12, weight: 700, color: C.rose }); text(s[1], X + 16, Y + 52, { size: 15, weight: 700 }); }); });
+        T.forEach((s, i) => {
+          const X = 70, Y = 470 - i * 84, w = 220 + i * 40;
+          if (i < 3 && i < k) arrow(X + 90, Y - 2, X + 90, Y - 14, { color: C.rose, head: 6 });
+          alpha(i <= k ? 1 : 0.28, () => {
+            panel(X, Y, w, 70, { fill: i === k ? C.maroon : C.panel, stroke: i === k ? rgba(C.rose, 0.7 + 0.3 * pulse) : C.border });
+            text(s[0], X + 16, Y + 28, { size: 12, weight: 700, color: C.rose });
+            text(s[1], X + 16, Y + 52, { size: 15, weight: 700 });
+          });
+        });
         const B = [
           ['5-Aminosalicylic acid (5-ASA)', ['Terapi utama kolitis ulseratif; peran terbatas pada Crohn', 'Sulfasalazin, mesalamin, olsalazin, balsalazid', 'UC ringan–sedang: 2–3 g/hari', 'Efek samping sulfasalazin: mual, sakit kepala, demam, artralgia, ruam, anemia, agranulositosis, hepatitis kolestatik', 'Bisa nefrotoksik: fungsi ginjal dipantau dokter']],
           ['Kortikosteroid', ['Induksi remisi penyakit sedang–berat, sering bersama sulfasalazin', 'Kendalikan serangan akut dan inflamasi', 'Serangan berat (nyeri tekan perut, dehidrasi, demam, muntah, diare berdarah berat): rawat inap, steroid parenteral', 'UC: 40 mg/hari diturunkan bertahap 6–8 minggu', 'Tidak untuk pemeliharaan remisi (efek samping jangka panjang)']],
           ['Imunomodulator & biologis', ['Lini 2: azatioprin dan 6-merkaptopurin, menekan sistem imun; bisa bertahun-tahun', 'Efek samping: mirip flu, leukopenia, pankreatitis, hepatitis, infeksi berat', 'Lini 3: infliximab (antibodi monoklonal anti-TNF) untuk Crohn berat yang tidak respons, terutama terhadap kortikosteroid', 'UC lanjut: siklosporin, tiopurin, infliximab']],
           ['Antibiotik & pembedahan', ['Antibiotik: metronidazol, siprofloksasin', 'Indikasi: Crohn aktif (terutama abses), pemeliharaan remisi tertentu, kolitis toksik pascaoperasi, demam + leukositosis', 'Bedah: perdarahan GI masif, obstruksi, perforasi, megakolon toksik, keganasan', 'UC: proktokolektomi + ileostomi = kuratif']]
         ][k];
-        panel(420, 134, 800, 400, { fill: C.panel, stroke: C.maroon2 });
-        text(B[0], 444, 170, { size: 21, weight: 800, color: C.rose });
-        bullets(B[1], 444, 192, 752, { size: 16, lh: 22, gap: 12 });
+        const pa = seg(lp, 0, 0.22);
+        panel(420 + (1 - pa) * 16, 134, 800, 400, { fill: C.panel, stroke: C.maroon2 });
+        text(B[0], 444 + (1 - pa) * 16, 170, { size: 21, weight: 800, color: C.rose });
+        B[1].forEach((item, idx) => {
+          const ba = seg(lp, idx * 0.08, idx * 0.08 + 0.18);
+          alpha(ba, () => {
+            let yy = 192;
+            for (let j = 0; j < idx; j++) yy += G.wrapLines(B[1][j], 734, 16).length * 22 + 12;
+            circle(449 + (1 - ba) * 10, yy + 9.6, 4, C.maroon2);
+            wrap(item, 462 + (1 - ba) * 10, yy, 734, { size: 16, lh: 22 });
+          });
+        });
       }
     },
     {

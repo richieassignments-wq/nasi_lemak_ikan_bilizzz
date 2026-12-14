@@ -102,8 +102,24 @@ defineModule({
       ask: 'Hemostatik sistemik apa yang bisa disiapkan sebelum bedah pada pasien gagal ginjal?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const P = [['Sebelum', ['Sehari setelah HD', 'Konsul nefrolog, lab terbaru', 'Identifikasi lengan akses; cek TD', 'DDAVP, estrogen terkonjugasi', 'Serologi HBV, HCV, HIV']], ['Selama', ['Pemeriksaan klinis menyeluruh', 'Eliminasi sumber infeksi', 'Hemostatik tambahan saat bedah', 'Posisi nyaman; boleh jalan sesekali']], ['Sesudah', ['Hemostatik pasca bedah', 'Edukasi OH; terapi xerostomia', 'Antibiotik pasca traumatik bila uremik', 'Hati-hati depresan napas (anemia)', 'Sesuaikan dosis; kontrol rutin']], ['Transplantasi', ['Tunda sampai bedah transplan izinkan', 'Hindari nefrotoksik', 'Pertimbangkan suplemen steroid', 'Waspada hiperplasia gingiva (siklosporin)', 'Profilaksis antibiotik; tekankan OH']]];
-        P.forEach((x, i) => { const on = i === k; const X = 70 + i * 290; panel(X, 140, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); alpha(on ? 1 : 0.4, () => { text(x[0], X + 18, 176, { size: 19, weight: 700, color: C.rose }); let y = 196; x[1].forEach(l => { circle(X + 24, y + 9, 4, C.maroon2); y += wrap(l, X + 36, y, 220, { size: 14, lh: 18 }) + 14; }); }); });
+        P.forEach((x, i) => {
+          const on = i === k, seen = i <= k;
+          const lift = on ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          const X = 70 + i * 290;
+          if (i < 3) arrow(X + 272, 320, X + 288, 320, { p: i < k ? 1 : 0, color: C.maroon2, head: 7 });
+          alpha(seen ? 1 : 0.35, () => {
+            panel(X, 140 + lift, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            text(x[0], X + 18, 176 + lift, { size: 19, weight: 700, color: on ? C.rose : C.sub });
+            let y = 196 + lift;
+            x[1].forEach((l, j) => {
+              const ba = on ? seg(lp, j * 0.1, j * 0.1 + 0.2) : 1;
+              alpha(ba, () => { circle(X + 24, y + 9, 4, on ? C.maroon2 : C.dim); y += wrap(l, X + 36, y, 220, { size: 14, lh: 18 }) + 14; });
+            });
+          });
+        });
       }
     },
     {

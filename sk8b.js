@@ -149,8 +149,22 @@ defineModule({
       ask: 'Mengapa pasien ' + PP + ' tidak boleh diberi oksigen aliran tinggi dan diposisikan terlentang?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.6 + 0.4 * Math.sin(performance.now() / 240);
         const cols = [['Asma', [['Tunda bila belum terkontrol / infeksi napas', 0], ['Inhaler pereda siap pakai', 0], ['Posisi tegak; janji singkat, tenang', 0], ['Steroid inhalasi: kandidiasis, disfonia', 1], ['SABA/LABA: xerostomia → karies', 1], ['Hindari NSAID (sensitif); makrolida/siprofloksasin bila teofilin', 2], ['Waspada sulfit; N₂O boleh', 2]]], [PPc, [['Semi-supine/tegak; hindari terlentang', 3], ['Janji siang atau sore', 3], ['Hindari sedatif depresan napas', 3], ['Hindari N₂O stadium III–IV', 3], ['Hindari O₂ aliran tinggi', 3], ['Antikolinergik: xerostomia; ICS: kandidiasis', 3], ['Rujuk bila SpO₂ < 91%', 3]]]];
-        cols.forEach((c, j) => { const X = 70 + j * 580; text(c[0], X, 150, { size: 17, weight: 700, color: C.rose }); c[1].forEach((l, i) => { const on = l[1] <= k; alpha(on ? 1 : 0.2, () => { panel(X, 166 + i * 46, 560, 40, { fill: l[1] === k ? '#2A1A24' : C.panel, stroke: l[1] === k ? C.maroon2 : C.border, r: 8, shadow: false }); text(l[0], X + 16, 192 + i * 46, { size: 14 }); }); }); });
+        cols.forEach((c, j) => {
+          const X = 70 + j * 580;
+          text(c[0], X, 150, { size: 17, weight: 700, color: C.rose });
+          c[1].forEach((l, i) => {
+            const on = l[1] <= k, cur = l[1] === k;
+            const slide = cur ? (1 - seg(lp, (i % 3) * 0.12, (i % 3) * 0.12 + 0.25)) * 14 : 0;
+            alpha(on ? 1 : 0.22, () => {
+              panel(X + slide, 166 + i * 46, 560, 40, { fill: cur ? '#2A1A24' : C.panel, stroke: cur ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border, r: 8, shadow: false });
+              if (cur) circle(X + slide + 14, 186 + i * 46, 4, C.rose);
+              text(l[0], X + slide + (cur ? 26 : 16), 192 + i * 46, { size: 14, color: cur ? C.text : C.sub });
+            });
+          });
+        });
       }
     },
     {
@@ -162,7 +176,16 @@ defineModule({
         const R = [['Sifat', 'Radang kronis, sering pulih', 'Obstruksi progresif, tidak pulih', 'Infeksi M. tuberculosis'], ['Pola', 'Serangan hilang timbul', 'Sesak makin berat', 'Batuk kronis, keringat malam, BB turun'], ['Pemicu', 'Alergen, dingin, olahraga', 'Merokok, polusi', 'Kontak penderita, ventilasi buruk'], ['Menular', 'Tidak', 'Tidak', 'Ya (udara)'], ['Dental', 'Inhaler, hindari pemicu', 'Posisi tegak, SpO₂', 'Tunda elektif, N95']];
         const cw = [160, 330, 330, 330];
         let x = 70; H.forEach((h, i) => { text(h, x + 12, 160, { size: 14, weight: 700, color: C.rose }); x += cw[i]; });
-        R.forEach((r, j) => { const y = 176 + j * 62; const hv = G.hit(70, y, 1150, 56); panel(70, y, 1150, 56, { fill: hv ? '#2A1A24' : C.panel, stroke: hv ? C.maroon2 : C.border, r: 8, shadow: false }); let x = 70; r.forEach((c, i) => { wrap(c, x + 12, y + 12, cw[i] - 20, { size: 14, lh: 17, weight: i === 0 ? 700 : 400, color: j === 3 && i === 3 ? C.bad : C.text }); x += cw[i]; }); });
+        R.forEach((r, j) => {
+          const a = seg(p, j * 0.1, j * 0.1 + 0.2);
+          const y = 176 + j * 62 + (1 - a) * 12;
+          const hv = G.hit(70, y, 1150, 56);
+          alpha(a, () => {
+            panel(70, y, 1150, 56, { fill: hv ? '#2A1A24' : C.panel, stroke: hv ? C.maroon2 : C.border, r: 8, shadow: false });
+            let x = 70;
+            r.forEach((c, i) => { wrap(c, x + 12, y + 12, cw[i] - 20, { size: 14, lh: 17, weight: i === 0 ? 700 : 400, color: j === 3 && i === 3 ? C.bad : C.text }); x += cw[i]; });
+          });
+        });
       }
     }
   ],

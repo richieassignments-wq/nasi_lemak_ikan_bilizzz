@@ -141,8 +141,27 @@ defineModule({
       ask: 'Berapa dosis dan rute epinefrin untuk serangan asma berat?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 220);
         const E = [['Serangan asma', ['Posisi tegak', 'Inhaler bronkodilator (albuterol)', 'O₂ bila perlu', 'Berat: epinefrin 0,3 mL (1:1000) SC/IM', 'Panggil bantuan']], ['Hiperventilasi & obstruksi pulmonary disease (PPOK)', ['Hiperventilasi: stop, semi-duduk, kantong kertas, JANGAN O₂', 'Reschedule dengan anxiolitik/sedasi', 'Obstruksi pulmonary disease (PPOK): hindari terlentang & O₂ aliran tinggi', 'Apnea pada obstruksi pulmonary disease (PPOK): stop O₂, BLS']], ['Aspirasi benda asing', ['Sebagian: batuk, O₂, rujuk bronkoskopi', 'Total + sadar: Heimlich', 'Total + tidak sadar: Heimlich terlentang, finger sweep, BLS', 'Gagal: krikotirotomi darurat']], ['Aspirasi isi lambung', ['Kepala lebih rendah, miring', 'Suction, oksigen', 'Panggil bantuan, IV kristaloid', 'Rujuk RS segera', 'Cegah: puasa 8 jam sebelum sedasi']]];
-        E.forEach((e, i) => { const on = i === k; const X = 70 + i * 290; panel(X, 140, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border, alpha: on ? 1 : 0.5 }); alpha(on ? 1 : 0.4, () => { const th = wrap(e[0], X + 16, 157, 240, { size: 16, weight: 700, color: C.rose, lh: 20 }); let y = 157 + th + 13; e[1].forEach(l => { circle(X + 22, y + 9, 4, C.maroon2); y += wrap(l, X + 34, y, 224, { size: 13, lh: 17 }) + 10; }); }); });
+        E.forEach((e, i) => {
+          const on = i === k, seen = i <= k;
+          const lift = on ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          const X = 70 + i * 290;
+          alpha(seen ? 1 : 0.35, () => {
+            panel(X, 140 + lift, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            if (on) circle(X + 248, 162 + lift, 5, rgba(C.bad, pulse));
+            const th = wrap(e[0], X + 16, 157 + lift, 232, { size: 16, weight: 700, color: C.rose, lh: 20 });
+            let y = 157 + lift + th + 13;
+            e[1].forEach((l, j) => {
+              const ba = on ? seg(lp, j * 0.1, j * 0.1 + 0.18) : 1;
+              alpha(ba, () => {
+                circle(X + 22, y + 9, 4, on ? C.maroon2 : C.dim);
+                y += wrap(l, X + 34, y, 224, { size: 13, lh: 17 }) + 10;
+              });
+            });
+          });
+        });
       }
     }
   ],

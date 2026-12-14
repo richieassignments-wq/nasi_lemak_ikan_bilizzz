@@ -237,18 +237,28 @@ defineModule({
       ask: 'Apa terapi utama alcoholic liver disease?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const TABS = ['ALD', 'Putus alkohol', 'NAFLD', 'Sirosis'];
-        TABS.forEach((tb, i) => { panel(70 + i * 150, 132, 140, 40, { fill: i === k ? C.maroon : C.panel, stroke: i === k ? C.maroon2 : C.border, shadow: false }); text(tb, 140 + i * 150, 158, { size: 14, weight: 700, align: 'center', color: i === k ? C.text : C.sub }); });
+        TABS.forEach((tb, i) => {
+          panel(70 + i * 150, 132, 140, 40, { fill: i === k ? C.maroon : C.panel, stroke: i === k ? rgba(C.rose, 0.7 + 0.3 * pulse) : C.border, shadow: false });
+          text(tb, 140 + i * 150, 158, { size: 14, weight: 700, align: 'center', color: i === k ? C.text : C.sub });
+        });
         const B = [
           { L: ['Abstinensi total = terapi utama', 'Perlemakan hati alkoholik membaik dalam 18 bulan setelah berhenti', 'Evaluasi: gagal hati, perdarahan, aritmia, gula & elektrolit'], R: ['Segera tangani perdarahan varises esofagus dan ensefalopati hepatik', 'Asites: kendalikan cairan dan elektrolit', 'Glukokortikoid untuk alcoholic hepatitis; antibiotik untuk infeksi'] },
           { L: ['Benzodiazepin (diazepam / klordiazepoksid), dosis diturunkan bertahap 3–5 hari', 'Tambahan: clonidine, carbamazepine', 'Edukasi pasien dan keluarga tentang alkoholisme; dukungan keluarga'], R: ['Rehabilitasi: disulfiram, naltrexone, acamprosate', 'Tujuannya mengurangi jumlah alkohol atau memperpendek periode minum saat relapse (kambuh)', 'Sirosis tahap akhir: transplantasi hati; pendekatan baru: terapi angiogenik'] },
           { L: ['Turunkan berat badan: mengurangi lemak, radang, fibrosis hati', 'Kurangi ±500 kalori/hari dari kebutuhan', 'Gizi seimbang; olahraga'], R: ['Hindari minuman bergula tambahan dan fast food (tinggi gula, pati, lemak)', 'Hindari alkohol; kontrol diabetes, kolesterol, trigliserida', 'Belum ada obat yang disetujui untuk NAFLD; NASH dengan fibrosis masih diteliti'] },
           { L: ['Tujuan: mencegah kerusakan hati lebih lanjut', 'Hentikan alkohol dan paparan zat toksik', 'Jaga nutrisi dan berat badan; obati penyebab utama'], R: ['Kortikosteroid/imunosupresan (metotreksat) bisa bermanfaat', 'Hemokromatosis: flebotomi (ambil darah) + deferoksamin (pengikat zat besi)', 'Transplantasi hati: progresif-ireversibel atau dekompensata yang tak respons'] }
         ][k];
-        panel(70, 186, 560, 344, { fill: C.panel });
-        panel(660, 186, 560, 344, { fill: C.panel2 });
-        bullets(B.L, 92, 210, 516, { size: 17, lh: 23, gap: 16 });
-        bullets(B.R, 682, 210, 516, { size: 17, lh: 23, gap: 16, dot: C.rose });
+        const aL = seg(lp, 0, 0.25), aR = seg(lp, 0.15, 0.42);
+        alpha(aL, () => {
+          panel(70, 186 + (1 - aL) * 14, 560, 344, { fill: C.panel, stroke: C.maroon2 });
+          bullets(B.L, 92, 210 + (1 - aL) * 14, 516, { size: 17, lh: 23, gap: 16 });
+        });
+        alpha(aR, () => {
+          panel(660, 186 + (1 - aR) * 14, 560, 344, { fill: C.panel2 });
+          bullets(B.R, 682, 210 + (1 - aR) * 14, 516, { size: 17, lh: 23, gap: 16, dot: C.rose });
+        });
       }
     },
     {

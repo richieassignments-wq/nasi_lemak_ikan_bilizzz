@@ -63,7 +63,7 @@ defineModule({
           text('eritropoietin', 1060, 274, { size: 13, color: C.sub });
           arrow(900, 270, 700, y0 - 210, { p: a4, color: C.rose, dash: [6, 6] });
         });
-        ui.tip(1060, 236, 'EPO (eritropoietin): hormon dari ginjal, sitokin utama pembentuk sel darah merah. Ini sebabnya penyakit ginjal kronis bisa bikin anemia (nanti di SK 9).');
+        ui.tip(1176, 224, 'EPO (eritropoietin): hormon dari ginjal, sitokin utama pembentuk sel darah merah. Ini sebabnya penyakit ginjal kronis bisa bikin anemia (nanti di SK 9).');
       }
     },
     {
@@ -163,11 +163,12 @@ defineModule({
           ['Normositik', 'Perdarahan akut, aplastik, hemolitik, CKD', 'Pucat, petekie, ulser (aplastik)', C.ok],
           ['Makrositik', 'Defisiensi B12 dan folat, MDS, alkohol', 'Lidah merah licin, nyeri terbakar, ulser', C.bad]][grp];
         const r = 14 + (v - 60) * 0.75;
-        panel(120, 250, 300, 280, { fill: C.panel });
-        rbc(270, 380, r);
+        const bob = Math.sin(performance.now() / 600) * 4;
+        panel(120, 250, 300, 280, { fill: C.panel, stroke: info[3] });
         circle(270, 380, 14 + 28 * 0.75, null, rgba(C.text, 0.25), 1);
+        rbc(270, 380 + bob, r);
         text('lingkaran tipis = ukuran normal', 270, 515, { size: 12, color: C.dim, align: 'center' });
-        panel(450, 250, 710, 280, { fill: C.panel });
+        panel(450, 250, 710, 280, { fill: C.panel, stroke: info[3] });
         text(info[0], 480, 296, { size: 30, weight: 700, color: info[3] });
         text('Penyebab utama', 480, 340, { size: 13, weight: 700, color: C.sub });
         wrap(info[1], 480, 350, 650, { size: 18, lh: 24 });

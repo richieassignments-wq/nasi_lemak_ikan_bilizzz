@@ -42,22 +42,29 @@ defineModule({
       ask: 'Apa tanda oral khas Addison?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const tt = performance.now() / 1000;
+        const pulse = 0.65 + 0.35 * Math.sin(tt * 3.5);
         const D = [['Akromegali', 'GH ↑ (IGF-1)', ['Makroglosia', 'Makrognatia', 'Diastema'], 'acro'], ['Tiroid', 'Hipo / hiper', ['Hipo: makroglosia, erupsi terlambat, xerostomia', 'Hiper: goiter, disfagia', 'Krisis tiroid: mortalitas ±10%'], 'thy'], ['Cushing', 'Kortisol ↑', ['Kandidiasis', 'Herpes berulang', 'Luka lambat sembuh'], 'cush'], ['Addison', 'Kortisol + aldosteron ↓', ['Pigmentasi bibir & mukosa', 'Hipotensi postural', 'Krisis adrenal saat stres'], 'add']];
-        D.forEach((d, i) => { const on = i === k; panel(70 + i * 290, 140, 270, 70, { fill: on ? C.maroon : C.panel }); text(d[0], 205 + i * 290, 170, { size: 16, weight: 700, align: 'center' }); text(d[1], 205 + i * 290, 194, { size: 12, align: 'center', color: on ? C.rose : C.dim }); });
+        D.forEach((d, i) => { const on = i === k; panel(70 + i * 290, 140, 270, 70, { fill: on ? C.maroon : C.panel, stroke: on ? C.rose : C.border }); text(d[0], 205 + i * 290, 170, { size: 16, weight: 700, align: 'center' }); text(d[1], 205 + i * 290, 194, { size: 12, align: 'center', color: on ? C.rose : C.dim }); });
         const d = D[k];
-        // face
-        const cx = 330, cy = 360;
-        const fw = d[3] === 'cush' ? 90 : 70, jaw = d[3] === 'acro' ? 1.35 : 1;
+        const pop = seg(lp, 0, 0.25);
+        // animated clinical face
+        const cx = 330, cy = 360 + Math.sin(tt * 2) * 2.5;
+        const fw = (d[3] === 'cush' ? 90 : 70) * (0.94 + 0.06 * pop), jaw = lerp(1, d[3] === 'acro' ? 1.35 : 1, pop);
         ctx.beginPath(); ctx.ellipse(cx, cy, fw, 90, 0, Math.PI, Math.PI * 2); ctx.ellipse(cx, cy, fw, 90 * jaw, 0, 0, Math.PI); ctx.fillStyle = d[3] === 'add' ? '#A0705C' : '#D6A58E'; ctx.fill();
         circle(cx - 28, cy - 20, d[3] === 'thy' ? 11 : 7, '#F8FAFC'); circle(cx + 28, cy - 20, d[3] === 'thy' ? 11 : 7, '#F8FAFC'); circle(cx - 28, cy - 20, 4, '#1E293B'); circle(cx + 28, cy - 20, 4, '#1E293B');
         ctx.beginPath(); ctx.ellipse(cx, cy + 40 * jaw, 26, 10, 0, 0, Math.PI * 2); ctx.fillStyle = d[3] === 'add' ? '#3F2A2A' : '#B45563'; ctx.fill();
-        if (d[3] === 'acro') { ellipse(cx, cy + 44 * jaw, 22, 8, 0, '#E58A9A'); }
-        if (d[3] === 'thy') { ellipse(cx, cy + 120, 40, 18, 0, rgba('#F59E0B', 0.6)); text('goiter', cx + 60, cy + 126, { size: 13, color: C.warn }); }
-        if (d[3] === 'add') { for (let i = 0; i < 8; i++) circle(cx - 20 + i * 6, cy + 40 + Math.sin(i) * 4, 3, '#1C1917'); }
-        if (d[3] === 'cush') text('moon face', cx, cy - 110, { size: 13, color: C.rose, align: 'center' });
+        if (d[3] === 'acro') { ellipse(cx, cy + 44 * jaw, 22 * pop, 8, 0, '#E58A9A'); }
+        if (d[3] === 'thy') { ellipse(cx, cy + 120, 40 * (0.85 + 0.15 * pulse), 18, 0, rgba('#F59E0B', 0.6)); text('goiter', cx + 60, cy + 126, { size: 13, color: C.warn }); }
+        if (d[3] === 'add') { for (let i = 0; i < 8; i++) circle(cx - 20 + i * 6, cy + 40 + Math.sin(i) * 4, 3 * pop, '#1C1917'); }
+        if (d[3] === 'cush') text('moon face', cx, cy - 110, { size: 13, color: C.rose, align: 'center', alpha: pop });
         panel(620, 240, 600, 260, { fill: '#2A1A24', stroke: C.maroon2 });
         text(d[0] + ': tanda yang perlu dikenali', 644, 278, { size: 18, weight: 700, color: C.rose });
-        d[2].forEach((l, i) => { circle(654, 322 + i * 54, 6, C.maroon2); wrap(l, 672, 312 + i * 54, 520, { size: 17, lh: 22 }); });
+        d[2].forEach((l, i) => {
+          const ba = seg(lp, i * 0.15, i * 0.15 + 0.25);
+          alpha(ba, () => { circle(654, 322 + i * 54, 6, C.maroon2); wrap(l, 672 + (1 - ba) * 14, 312 + i * 54, 520, { size: 17, lh: 22 }); });
+        });
       }
     },
     {
@@ -71,9 +78,21 @@ defineModule({
       ask: 'Mengapa epinefrin dihindari pada pasien hipertiroid yang tirotoksik?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const R = [['Hipotiroid', 'Batasi depresan SSP/narkotik; semi-tegak; luka lambat', 'Koma miksedema (sangat jarang): ICU'], ['Hipertiroid', 'Tunda bila tirotoksik; hindari epinefrin, aspirin, NSAID; cek darah lengkap', 'Krisis tiroid: stop; propranolol, kalium iodida, antitiroid, steroid'], ['Cushing / steroid', 'Imunokompromais; pertimbangkan antibiotik pada infeksi/bedah', 'Infeksi menyebar cepat'], ['Hipoadrenal', 'Steroid tambahan sebelum invasif (±2× dosis, sesuai dokter)', 'Krisis adrenal: hidrokortison IM/IV']];
         text('Pertimbangan dental', 330, 150, { size: 14, weight: 700, color: C.sub }); text('Kegawatan', 900, 150, { size: 14, weight: 700, color: C.sub });
-        R.forEach((r, i) => { const on = i === k; const Y = 166 + i * 84; panel(70, Y, 1150, 74, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); alpha(on ? 1 : 0.45, () => { text(r[0], 90, Y + 42, { size: 16, weight: 700, color: C.rose }); wrap(r[1], 260, Y + 16, 480, { size: 14, lh: 19 }); wrap(r[2], 780, Y + 16, 420, { size: 14, lh: 19, color: C.warn }); }); });
+        R.forEach((r, i) => {
+          const on = i === k, seen = i <= k;
+          const ox = on ? (1 - seg(lp, 0, 0.22)) * 16 : 0;
+          const Y = 166 + i * 84;
+          alpha(seen ? 1 : 0.35, () => {
+            panel(70 + ox, Y, 1150, 74, { fill: on ? '#2A1A24' : C.panel, stroke: on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            text(r[0], 90 + ox, Y + 42, { size: 16, weight: 700, color: on ? C.rose : C.sub });
+            wrap(r[1], 260 + ox, Y + 16, 480, { size: 14, lh: 19 });
+            wrap(r[2], 780 + ox, Y + 16, 420, { size: 14, lh: 19, color: C.warn });
+          });
+        });
       }
     },
     {
@@ -138,7 +157,25 @@ defineModule({
       draw(G, p) {
         const B = [['Tanda MRONJ', ['Tulang terpapar', 'Nyeri, infeksi', 'Halitosis']], ['Bila curiga MRONJ', ['Cek tulang terbuka, infeksi, pus', 'CHX 0,12%', 'Amoksisilin ± klavulanat / metronidazol', 'JANGAN manipulasi tulang', 'Rujuk bila luas / fraktur patologis']], ['Pencegahan', ['Tanya jenis, lama, rute obat', 'Konservatif > ekstraksi', 'OH ketat', 'Bantu bangun; kursi stabil']]];
         const k = Math.min(2, Math.floor(p * 3 * 0.999));
-        B.forEach((b, i) => { const on = i === k; const X = 70 + i * 390; panel(X, 140, 370, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); alpha(on ? 1 : 0.45, () => { text(b[0], X + 20, 178, { size: 19, weight: 700, color: C.rose }); b[1].forEach((l, j) => { circle(X + 28, 222 + j * 52, 5, l.startsWith('JANGAN') ? C.bad : C.maroon2); text(l, X + 44, 228 + j * 52, { size: 15, weight: l.startsWith('JANGAN') ? 700 : 400, color: l.startsWith('JANGAN') ? C.bad : C.text }); }); }); });
+        const lp = (p * 3) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 230);
+        B.forEach((b, i) => {
+          const on = i === k, seen = i <= k;
+          const X = 70 + i * 390, lift = on ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          if (i < 2) arrow(X + 372, 320, X + 388, 320, { p: i < k ? 1 : 0, color: C.maroon2, head: 7 });
+          alpha(seen ? 1 : 0.35, () => {
+            panel(X, 140 + lift, 370, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            text(b[0], X + 20, 178 + lift, { size: 19, weight: 700, color: on ? C.rose : C.sub });
+            b[1].forEach((l, j) => {
+              const ba = on ? seg(lp, j * 0.1, j * 0.1 + 0.2) : 1;
+              const isBan = l.startsWith('JANGAN');
+              alpha(ba, () => {
+                circle(X + 28, 222 + lift + j * 52, isBan ? 6 : 5, isBan ? C.bad : C.maroon2);
+                text(l, X + 44, 228 + lift + j * 52, { size: 15, weight: isBan ? 700 : 400, color: isBan ? C.bad : C.text });
+              });
+            });
+          });
+        });
       }
     }
   ],

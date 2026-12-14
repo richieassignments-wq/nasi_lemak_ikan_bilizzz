@@ -193,6 +193,7 @@ defineModule({
       ask: 'Kenapa sebagian dokter gigi menghindari anestesi lokal berisi epinefrin pada pasien asma?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const G3 = [
           { h: PPc, a: 0, b: 0.25, it: ['Fungsi paru sudah baik', 'Auskultasi kedua sisi dada', 'Cemas dikurangi tanpa depresan napas', 'Oksigen sesuai resep', 'Cegah insufisiensi adrenal', 'Hindari terlentang; inhaler siap', 'Janji siang atau sore'] },
           { h: 'Asma', a: 0.25, b: 0.75, it: ['Terkontrol, tanpa infeksi napas', 'Auskultasi mengi sebelum bedah/sedasi', 'Sedasi: N₂O atau diazepam oral dosis kecil', 'Hindari NSAID pada yang rentan', 'Polip hidung → risiko alergi aspirin', 'Steroid kronis → profilaksis adrenal', 'Pertimbangkan hindari epinefrin (sulfit)'] },
@@ -203,11 +204,11 @@ defineModule({
           const n = g.it.length; const done = clamp((p - g.a) / (g.b - g.a - 0.04), 0, 1);
           const nOn = Math.floor(done * n + 0.0001); const open = nOn >= n;
           alpha(p >= g.a - 0.02 ? 1 : 0.3, () => {
-            panel(X, 134, 392, 400, { fill: on ? '#2A1A24' : C.panel, stroke: open ? C.ok : on ? C.maroon2 : C.border, lw: on || open ? 2 : 1 });
+            panel(X, 134, 392, 400, { fill: on ? '#2A1A24' : C.panel, stroke: open ? C.ok : on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border, lw: on || open ? 2 : 1 });
             text(g.h, X + 18, 166, { size: j === 0 ? 14 : 18, weight: 700, color: C.rose });
             lock(X + 360, 160, open, open ? C.ok : C.sub);
             g.it.forEach((s, i) => { const yy = 186 + i * 44; check(X + 18, yy, i < nOn, j === 1 && i >= 3 ? C.warn : C.ok); wrap(s, X + 50, yy + 2, 326, { size: 14, lh: 18, color: i < nOn ? C.text : C.dim }); });
-            if (open) pill('boleh dirawat', X + 196, 494, { align: 'center', fill: rgba(C.ok, 0.25), stroke: C.ok, color: C.ok, size: 13 });
+            if (open) pill('boleh dirawat', X + 196, 494, { align: 'center', fill: rgba(C.ok, 0.25), stroke: rgba(C.ok, 0.7 + 0.3 * pulse), color: C.ok, size: 13 });
           });
         });
       }
@@ -224,6 +225,8 @@ defineModule({
       ask: 'Pada ' + PP + ' berat, alat apa yang dihindari, dan alat apa yang dipakai memantau oksigen?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const B = [
           ['P', 'Nilai risiko', 'Pastikan diagnosisnya. Konsul bila tidak terkontrol (sesak, batuk, infeksi napas atas sering). Cek penyakit jantung. Ajak berhenti merokok.', [0]],
           ['A', 'Antibiotik, anestesi, cemas', 'Hindari makrolida, siprofloksasin bila teofilin. Anestesi lokal biasa; hindari anestesi umum rawat jalan. Stadium 3+: hindari N₂O–O₂; bisa diazepam oral dosis rendah (mulut kering).', [1]],
@@ -237,11 +240,12 @@ defineModule({
           const row = i < 4 ? 0 : 1, col = row ? i - 4 : i;
           const w = row ? 396 : 296, X = row ? 40 + col * 404 : 40 + col * 304, Y = row ? 340 : 134, h = row ? 194 : 196;
           const first = Math.min.apply(null, b[3]); const on = b[3].indexOf(k) >= 0; const seen = k >= first;
+          const lift = on ? (1 - seg(lp, 0, 0.22)) * 10 : 0;
           alpha(seen ? 1 : 0.22, () => {
-            panel(X, Y, w, h, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border, lw: on ? 2 : 1 });
-            circle(X + 30, Y + 30, 18, on ? C.maroon2 : C.maroon); text(b[0], X + 30, Y + 37, { size: 20, weight: 800, align: 'center' });
-            wrap(b[1], X + 58, Y + 20, w - 72, { size: 15, weight: 700, color: C.rose, lh: 18 });
-            wrap(b[2], X + 16, Y + 60, w - 32, { size: 14, lh: 19, color: seen ? C.text : C.dim });
+            panel(X, Y + lift, w, h, { fill: on ? '#2A1A24' : C.panel, stroke: on ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border, lw: on ? 2 : 1 });
+            circle(X + 30, Y + lift + 30, 18, on ? C.maroon2 : C.maroon); text(b[0], X + 30, Y + lift + 37, { size: 20, weight: 800, align: 'center' });
+            wrap(b[1], X + 58, Y + lift + 20, w - 72, { size: 15, weight: 700, color: C.rose, lh: 18 });
+            wrap(b[2], X + 16, Y + lift + 60, w - 32, { size: 14, lh: 19, color: seen ? C.text : C.dim });
           });
         });
       }

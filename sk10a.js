@@ -130,8 +130,24 @@ defineModule({
       ask: 'Apa tatalaksana hipoglikemia bila pasien tidak bisa menelan?',
       draw(G, p) {
         const k = Math.min(2, Math.floor(p * 3 * 0.999));
+        const lp = (p * 3) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 220);
         const E = [['Hipoglikemia', '< 70 mg/dL', ['Lapar, lemah, pucat, keringat dingin, berdebar', 'Sedang: bingung', 'Berat: tidak sadar, kejang'], C.warn], ['Tatalaksana hipoglikemia', '', ['Sadar: 15 g karbohidrat cepat', 'Tak bisa menelan: D50 IV 50 mL / glukagon 1 mg IM', 'O₂, panggil bantuan, IGD bila berat', 'Observasi ≥ 1 jam, dampingi pulang'], C.ok], ['DKA vs HHS', '', ['DKA: Kussmaul, bau aseton, nyeri perut, dehidrasi', 'HHS: haus & dehidrasi berat, bingung → koma', 'HHS lebih sering tipe 2', 'Hentikan perawatan, rujuk IGD'], C.bad]];
-        E.forEach((e, i) => { const on = i <= k; const X = 70 + i * 390; alpha(on ? 1 : 0.2, () => { panel(X, 140, 370, 360, { fill: i === k ? '#2A1A24' : C.panel, stroke: i === k ? e[3] : C.border }); text(e[0], X + 20, 178, { size: 19, weight: 700, color: e[3] }); if (e[1]) text(e[1], X + 350, 178, { size: 15, weight: 700, align: 'right', color: e[3] }); let y = 204; e[2].forEach(l => { circle(X + 26, y + 10, 5, e[3]); y += wrap(l, X + 40, y, 310, { size: 15, lh: 20 }) + 16; }); }); });
+        E.forEach((e, i) => {
+          const on = i <= k, cur = i === k;
+          const X = 70 + i * 390, lift = cur ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          if (i < 2) arrow(X + 372, 320, X + 388, 320, { p: i < k ? 1 : 0, color: e[3], head: 7 });
+          alpha(on ? 1 : 0.24, () => {
+            panel(X, 140 + lift, 370, 360, { fill: cur ? '#2A1A24' : C.panel, stroke: cur ? rgba(e[3], 0.7 + 0.3 * pulse) : C.border });
+            text(e[0], X + 20, 178 + lift, { size: 19, weight: 700, color: e[3] });
+            if (e[1]) text(e[1], X + 350, 178 + lift, { size: 15, weight: 700, align: 'right', color: e[3] });
+            let y = 204 + lift;
+            e[2].forEach((l, j) => {
+              const ba = cur ? seg(lp, j * 0.12, j * 0.12 + 0.22) : 1;
+              alpha(ba, () => { circle(X + 26, y + 10, 5, e[3]); y += wrap(l, X + 40, y, 310, { size: 15, lh: 20 }) + 16; });
+            });
+          });
+        });
       }
     },
     {
@@ -145,8 +161,23 @@ defineModule({
       ask: 'Mengapa aspirin/NSAID dihindari pada pasien yang minum sulfonilurea?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 240);
         const P = [['Evaluasi', ['Terkontrol: rutin', 'Tidak terkontrol: konsul', 'Gejala akut: tunda elektif', '3P + BB turun: rujuk Sp.PD']], ['Jadwal', ['Pagi hari', 'Tidak menunggu lama', 'Sudah makan + obat', 'Sedasi/puasa: atur insulin']], ['Anestesi & obat', ['Epinefrin 1:100.000 aman', 'Maks 2 karpul bila jantung', 'Hindari aspirin/NSAID + sulfonilurea (hipoglikemia)', 'Profilaksis umumnya tidak perlu']], ['Sesudah', ['Jangan lewatkan makan', 'Parasetamol/ibuprofen (bukan nefropati)', 'Amoksisilin/klindamisin bila indikasi', 'Steroid naikkan gula']]];
-        P.forEach((x, i) => { const on = i === k; const X = 70 + i * 290; panel(X, 140, 270, 360, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); alpha(on ? 1 : 0.4, () => { text(x[0], X + 18, 176, { size: 19, weight: 700, color: C.rose }); let y = 198; x[1].forEach(l => { circle(X + 24, y + 9, 4, C.maroon2); y += wrap(l, X + 36, y, 220, { size: 15, lh: 20 }) + 16; }); }); });
+        P.forEach((x, i) => {
+          const cur = i === k, seen = i <= k;
+          const X = 70 + i * 290, lift = cur ? (1 - seg(lp, 0, 0.2)) * 12 : 0;
+          if (i < 3) arrow(X + 272, 320, X + 288, 320, { p: i < k ? 1 : 0, color: C.maroon2, head: 7 });
+          alpha(seen ? 1 : 0.35, () => {
+            panel(X, 140 + lift, 270, 360, { fill: cur ? '#2A1A24' : C.panel, stroke: cur ? rgba(C.maroon2, 0.7 + 0.3 * pulse) : C.border });
+            text(x[0], X + 18, 176 + lift, { size: 19, weight: 700, color: C.rose });
+            let y = 198 + lift;
+            x[1].forEach((l, j) => {
+              const ba = cur ? seg(lp, j * 0.1, j * 0.1 + 0.2) : 1;
+              alpha(ba, () => { circle(X + 24, y + 9, 4, cur ? C.maroon2 : C.dim); y += wrap(l, X + 36, y, 220, { size: 15, lh: 20 }) + 16; });
+            });
+          });
+        });
       }
     }
   ],

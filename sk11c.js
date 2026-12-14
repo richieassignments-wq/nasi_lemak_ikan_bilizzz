@@ -153,21 +153,41 @@ defineModule({
       ask: 'Apa beda PrEP dan PEP?',
       draw(G, p) {
         const k = Math.min(3, Math.floor(p * 4 * 0.999));
+        const lp = (p * 4) % 1;
+        const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 220);
         // timeline
         const Y = 170;
         line(110, Y, 1170, Y, C.border, 4);
-        const ex = 640; circle(ex, Y, 13, C.bad); text('paparan', ex, Y - 22, { size: 14, weight: 700, color: C.bad, align: 'center' });
+        const ex = 640; circle(ex, Y, 13 + (k === 0 ? 3 * pulse : 0), rgba(C.bad, 0.28)); circle(ex, Y, 11, C.bad);
+        text('paparan', ex, Y - 22, { size: 14, weight: 700, color: C.bad, align: 'center' });
         alpha(k === 0 ? 1 : 0.6, () => {
-          rr(130, Y - 14, 480, 28, 14); ctx.fillStyle = rgba('#34D399', 0.35); ctx.fill(); text('PrEP: sebelum, untuk orang HIV-negatif berisiko', 370, Y + 40, { size: 14, weight: 700, color: C.ok, align: 'center' });
-          rr(670, Y - 14, 480, 28, 14); ctx.fillStyle = rgba('#FBBF24', 0.3); ctx.fill(); text('PEP: sesudah, ≤ 24 jam ideal, maks 72 jam, 28 hari', 910, Y + 40, { size: 14, weight: 700, color: C.warn, align: 'center' });
+          const pw = 480 * (k === 0 ? seg(lp, 0.05, 0.5) : 1);
+          rr(610 - pw, Y - 14, pw, 28, 14); ctx.fillStyle = rgba('#34D399', 0.35); ctx.fill();
+          text('PrEP: sebelum, untuk orang HIV-negatif berisiko', 370, Y + 40, { size: 14, weight: 700, color: C.ok, align: 'center' });
+          rr(670, Y - 14, pw, 28, 14); ctx.fillStyle = rgba('#FBBF24', 0.3); ctx.fill();
+          text('PEP: sesudah, ≤ 24 jam ideal, maks 72 jam, 28 hari', 910, Y + 40, { size: 14, weight: 700, color: C.warn, align: 'center' });
         });
         const T = [['TDF/FTC', 'TDF 300 mg + FTC 200 mg', '1 tablet tiap hari', 'Seks dan jarum suntik bersama'], ['TAF/FTC', 'TAF 25 mg + FTC 200 mg', '1 tablet tiap hari', 'Seks; tidak untuk seks vaginal reseptif'], ['Cabotegravir', 'Suntik IM 600 mg', 'Awal, 1 bulan, lalu tiap 2 bulan', 'Seks']];
-        alpha(k >= 1 ? 1 : 0.35, () => T.forEach((r, i) => { const X = 70 + i * 250; const on = k === 1; panel(X, 236, 236, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border }); text(r[0], X + 16, 268, { size: 17, weight: 700, color: C.rose }); let y = 284; [r[1], r[2]].forEach(l => { y += wrap(l, X + 16, y, 206, { size: 14, lh: 18 }) + 10; }); text('Untuk mencegah', X + 16, y + 20, { size: 12, color: C.sub }); wrap(r[3], X + 16, y + 28, 206, { size: 14, lh: 18, color: C.ok }); }));
-        alpha(k >= 2 ? 1 : 0.35, () => {
-          const on = k >= 2; panel(830, 236, 390, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? (k === 3 ? C.warn : C.maroon2) : C.border });
+        alpha(k >= 1 ? 1 : 0.3, () => T.forEach((r, i) => {
+          const X = 70 + i * 250; const on = k === 1;
+          const lift = on ? (1 - seg(lp, i * 0.1, i * 0.1 + 0.22)) * 12 : 0;
+          panel(X, 236 + lift, 236, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? C.maroon2 : C.border });
+          text(r[0], X + 16, 268 + lift, { size: 17, weight: 700, color: C.rose });
+          let y = 284 + lift;
+          [r[1], r[2]].forEach(l => { y += wrap(l, X + 16, y, 206, { size: 14, lh: 18 }) + 10; });
+          text('Untuk mencegah', X + 16, y + 20, { size: 12, color: C.sub });
+          wrap(r[3], X + 16, y + 28, 206, { size: 14, lh: 18, color: C.ok });
+        }));
+        alpha(k >= 2 ? 1 : 0.3, () => {
+          const on = k >= 2; const lift = on ? (1 - seg(lp, 0, 0.25)) * 10 : 0;
+          panel(830, 236 + lift, 390, 264, { fill: on ? '#2A1A24' : C.panel, stroke: on ? (k === 3 ? C.warn : C.maroon2) : C.border });
           const L = k === 3 ? ['Kekurangan', ['Butuh kepatuhan', 'Pemeriksaan dan pemantauan rutin', 'Oral: perlindungan turun 7–10 hari setelah berhenti', 'TDF/FTC umumnya aman saat hamil/menyusui']] : ['Cek sebelum & efek samping', ['Tes HIV harus negatif', 'Kreatinin (creatinine clearance)', 'Kolesterol + trigliserida (TAF/FTC)', 'Tenofovir: ginjal (AKI, sindrom Fanconi)', 'Suntik: nyeri, merah, bengkak']];
-          text(L[0], 850, 268, { size: 17, weight: 700, color: k === 3 ? C.warn : C.rose });
-          let y = 286; L[1].forEach(l => { y += wrap('• ' + l, 850, y, 350, { size: 14, lh: 18 }) + 10; });
+          text(L[0], 850, 268 + lift, { size: 17, weight: 700, color: k === 3 ? C.warn : C.rose });
+          let y = 286 + lift;
+          L[1].forEach((l, j) => {
+            const ba = on ? seg(lp, j * 0.1, j * 0.1 + 0.2) : 1;
+            alpha(ba, () => { y += wrap('• ' + l, 850, y, 350, { size: 14, lh: 18 }) + 10; });
+          });
         });
       }
     },
@@ -181,9 +201,47 @@ defineModule({
       ask: 'Apakah status HIV saja merupakan alasan untuk merujuk atau menolak pasien?',
       draw(G, p) {
         const k = Math.min(2, Math.floor(p * 3 * 0.999));
-        if (k === 0) { const S = ['Menolak merawat karena HIV', 'Perlakuan berbeda, isolasi tak perlu', 'Membuka status tanpa izin', 'Bahasa menghakimi']; S.forEach((s, i) => { panel(70, 140 + i * 66, 520, 56, { fill: '#3B0D0D', stroke: C.bad }); text('✗  ' + s, 90, 174 + i * 66, { size: 16 }); }); panel(640, 140, 580, 254, { fill: C.panel }); text('Dampak pada pasien', 664, 178, { size: 17, weight: 700, color: C.rose }); ['Takut dan cemas ke dokter gigi', 'Menghindari perawatan', 'Terlambat diagnosis', 'Kualitas hidup turun'].forEach((l, i) => { circle(674, 220 + i * 44, 5, C.maroon2); text(l, 690, 226 + i * 44, { size: 16 }); }); }
-        if (k === 1) { [['Hak pasien', ['Perlakuan setara', 'Kerahasiaan', 'Informed consent', 'Martabat; menolak setelah penjelasan']], ['Kewajiban dokter gigi', ['Tanpa diskriminasi', 'Jaga kerahasiaan', 'Standard precautions untuk SEMUA', 'Kompeten; merujuk bila perlu']]].forEach((b, i) => { const X = 70 + i * 585; panel(X, 140, 565, 330, { fill: i ? '#2A1A24' : C.panel, stroke: i ? C.maroon2 : C.border }); text(b[0], X + 24, 180, { size: 19, weight: 700, color: C.rose }); b[1].forEach((l, j) => { text('✓', X + 30, 232 + j * 56, { size: 17, color: C.ok, weight: 800 }); text(l, X + 56, 232 + j * 56, { size: 17 }); }); }); }
-        if (k === 2) { const R = [['Dokter HIV / penyakit dalam', 'Status, CD4, viral load, ARV, kestabilan'], ['Spesialis penyakit mulut', 'Lesi tak biasa/menetap; biopsi'], ['Bedah mulut & maksilofasial', 'Pencabutan kompleks, bedah luas'], ['Hematolog', 'Anemia, trombositopenia, neutropenia'], ['Apoteker', 'Interaksi ARV dengan obat gigi'], ['Ahli gizi', 'BB turun, sulit makan']]; R.forEach((r, i) => { const X = 70 + (i % 2) * 585, Y = 140 + Math.floor(i / 2) * 100; panel(X, Y, 565, 88, { fill: C.panel }); text(r[0], X + 20, Y + 34, { size: 16, weight: 700, color: C.rose }); text(r[1], X + 20, Y + 62, { size: 14 }); }); text('HIV saja bukan indikasi merujuk atau menolak', 645, 486, { size: 16, weight: 700, color: C.warn, align: 'center' }); }
+        const lp = (p * 3) % 1;
+        if (k === 0) {
+          const S = ['Menolak merawat karena HIV', 'Perlakuan berbeda, isolasi tak perlu', 'Membuka status tanpa izin', 'Bahasa menghakimi'];
+          S.forEach((s, i) => {
+            const a = seg(lp, i * 0.1, i * 0.1 + 0.25);
+            alpha(a, () => {
+              panel(70 + (1 - a) * -18, 140 + i * 66, 520, 56, { fill: '#3B0D0D', stroke: C.bad });
+              text('✗  ' + s, 90 + (1 - a) * -18, 174 + i * 66, { size: 16 });
+            });
+          });
+          arrow(594, 267, 636, 267, { p: seg(lp, 0.35, 0.65), color: C.bad, lw: 2.5 });
+          alpha(seg(lp, 0.45, 0.7), () => {
+            panel(640, 140, 580, 254, { fill: C.panel });
+            text('Dampak pada pasien', 664, 178, { size: 17, weight: 700, color: C.rose });
+            ['Takut dan cemas ke dokter gigi', 'Menghindari perawatan', 'Terlambat diagnosis', 'Kualitas hidup turun'].forEach((l, i) => {
+              circle(674, 220 + i * 44, 5, C.maroon2); text(l, 690, 226 + i * 44, { size: 16 });
+            });
+          });
+        }
+        if (k === 1) {
+          [['Hak pasien', ['Perlakuan setara', 'Kerahasiaan', 'Informed consent', 'Martabat; menolak setelah penjelasan']], ['Kewajiban dokter gigi', ['Tanpa diskriminasi', 'Jaga kerahasiaan', 'Standard precautions untuk SEMUA', 'Kompeten; merujuk bila perlu']]].forEach((b, i) => {
+            const X = 70 + i * 585; const a = seg(lp, i * 0.15, i * 0.15 + 0.3);
+            alpha(a, () => {
+              panel(X, 140 + (1 - a) * 14, 565, 330, { fill: i ? '#2A1A24' : C.panel, stroke: i ? C.maroon2 : C.border });
+              text(b[0], X + 24, 180 + (1 - a) * 14, { size: 19, weight: 700, color: C.rose });
+              b[1].forEach((l, j) => {
+                const ba = seg(lp, 0.15 + j * 0.12, 0.32 + j * 0.12);
+                alpha(ba, () => { text('✓', X + 30, 232 + j * 56, { size: 17, color: C.ok, weight: 800 }); text(l, X + 56, 232 + j * 56, { size: 17 }); });
+              });
+            });
+          });
+        }
+        if (k === 2) {
+          const R = [['Dokter HIV / penyakit dalam', 'Status, CD4, viral load, ARV, kestabilan'], ['Spesialis penyakit mulut', 'Lesi tak biasa/menetap; biopsi'], ['Bedah mulut & maksilofasial', 'Pencabutan kompleks, bedah luas'], ['Hematolog', 'Anemia, trombositopenia, neutropenia'], ['Apoteker', 'Interaksi ARV dengan obat gigi'], ['Ahli gizi', 'BB turun, sulit makan']];
+          R.forEach((r, i) => {
+            const a = seg(lp, i * 0.08, i * 0.08 + 0.22);
+            const X = 70 + (i % 2) * 585, Y = 140 + Math.floor(i / 2) * 100 + (1 - a) * 12;
+            alpha(a, () => { panel(X, Y, 565, 88, { fill: C.panel }); text(r[0], X + 20, Y + 34, { size: 16, weight: 700, color: C.rose }); text(r[1], X + 20, Y + 62, { size: 14 }); });
+          });
+          alpha(seg(lp, 0.55, 0.8), () => pill('HIV saja bukan indikasi merujuk atau menolak', 645, 472, { align: 'center', size: 14, fill: '#3B2A12', stroke: C.warn, color: C.warn }));
+        }
       }
     },
     {
