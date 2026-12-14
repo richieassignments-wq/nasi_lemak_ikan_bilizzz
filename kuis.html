@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KUIS · IKGK 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070B14; --panel: #101829; --panel2: #162137; --border: #24334F;
+      --text: #F8FAFC; --sub: #94A3B8; --dim: #64748B;
+      --maroon: #881337; --maroon2: #E11D48; --rose: #FDA4AF;
+      --ok: #34D399; --bad: #FB7185; --cyan: #38BDF8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.55 "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    .aurora { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .aurora::before, .aurora::after { content: ""; position: absolute; border-radius: 50%; filter: blur(90px); opacity: .22; }
+    .aurora::before { width: 520px; height: 520px; left: -120px; top: -140px; background: radial-gradient(circle, #E11D48, transparent 70%); }
+    .aurora::after { width: 580px; height: 580px; right: -160px; top: 20%; background: radial-gradient(circle, #0284C7, transparent 70%); }
+    header, nav, main, footer { position: relative; z-index: 1; }
+    header { max-width: 900px; margin: 0 auto; padding: 34px 20px 14px; }
+    .back { color: var(--rose); text-decoration: none; font-weight: 600; font-size: 13.5px; }
+    .back:hover { text-decoration: underline; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 16px;
+      background: linear-gradient(135deg, var(--maroon), #500724); border: 1px solid rgba(253,164,175,0.28);
+      color: var(--rose); font-weight: 700; font-size: 12px; padding: 5px 14px; border-radius: 999px; letter-spacing: .05em;
+    }
+    h1 { font-size: clamp(28px, 5vw, 40px); font-weight: 800; margin: 12px 0 6px; letter-spacing: -.025em; }
+    header p { color: var(--sub); margin: 0; max-width: 640px; }
+
+    nav { position: sticky; top: 0; z-index: 5; background: rgba(7,11,20,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+    .tabs { max-width: 900px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 7px; flex-wrap: wrap; }
+    .tabs button {
+      font: inherit; font-weight: 700; font-size: 12.5px; color: var(--text); cursor: pointer;
+      padding: 6px 13px; border: 1px solid var(--border); border-radius: 999px; background: var(--panel);
+      transition: all .16s ease;
+    }
+    .tabs button:hover, .tabs button.active { border-color: var(--maroon2); background: rgba(225,29,72,0.18); color: var(--rose); }
+
+    main { max-width: 900px; margin: 0 auto; padding: 18px 20px 60px; }
+    .bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 14px; color: var(--sub); font-size: 13.5px; font-weight: 600;
+    }
+    .bar b { color: var(--text); }
+    .btn {
+      font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; color: #fff;
+      background: var(--maroon); border: 1px solid var(--maroon2); border-radius: 10px; padding: 7px 14px;
+    }
+    .btn:hover { filter: brightness(1.15); }
+
+    .q {
+      background: linear-gradient(160deg, rgba(22,33,55,0.92), rgba(14,21,37,0.94));
+      border: 1px solid var(--border); border-radius: 16px; padding: 18px 18px 14px; margin-bottom: 14px;
+    }
+    .qhead { display: flex; gap: 12px; align-items: flex-start; }
+    .qnum {
+      flex: none; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 9px; display: grid; place-items: center;
+      background: rgba(225,29,72,0.18); color: var(--rose); font-weight: 800; font-size: 13px;
+    }
+    .qtext { margin: 3px 0 0; font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+    .opts { margin-top: 12px; display: grid; gap: 8px; }
+    .opt {
+      display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%;
+      font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: border-color .15s, background .15s;
+    }
+    .opt:hover:not(:disabled) { border-color: var(--rose); background: var(--panel2); }
+    .opt .ltr {
+      flex: none; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+      background: var(--panel2); border: 1px solid var(--border); font-weight: 800; font-size: 12px; color: var(--sub);
+    }
+    .opt .tx { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .opt:disabled { cursor: default; }
+    .opt.right { border-color: var(--ok); background: rgba(52,211,153,0.13); }
+    .opt.right .ltr { background: var(--ok); color: #052e1c; border-color: var(--ok); }
+    .opt.wrong { border-color: var(--bad); background: rgba(251,113,133,0.13); }
+    .opt.wrong .ltr { background: var(--bad); color: #4c0519; border-color: var(--bad); }
+    .opt .mark { flex: none; font-weight: 800; font-size: 13px; }
+    .opt.right .mark { color: var(--ok); }
+    .opt.wrong .mark { color: var(--bad); }
+    .verdict { margin-top: 10px; font-size: 13px; font-weight: 700; }
+    .verdict.ok { color: var(--ok); }
+    .verdict.no { color: var(--bad); }
+
+    .result {
+      background: linear-gradient(135deg, rgba(136,19,55,.5), rgba(16,24,41,.9));
+      border: 1px solid rgba(253,164,175,.3); border-radius: 16px; padding: 18px; text-align: center; margin-top: 6px;
+    }
+    .result .big { font-size: 34px; font-weight: 800; color: var(--rose); }
+    .result p { margin: 4px 0 12px; color: var(--sub); }
+    footer { max-width: 900px; margin: 0 auto; padding: 0 20px 40px; color: var(--dim); font-size: 13px; }
+    footer a { color: var(--rose); text-decoration: none; font-weight: 600; }
+    @media (max-width: 520px) { .q { padding: 14px 12px 10px; } }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+  <header>
+    <a class="back" href="menu.html">← Kembali ke menu modul</a><br>
+    <span class="tag">KUIS</span>
+    <h1>Kuis IKGK 6</h1>
+    <p>Pilih skenario, jawab soalnya, dan jawaban benar langsung kelihatan begitu lu milih.</p>
+  </header>
+  <nav><div class="tabs" id="tabs"></div></nav>
+  <main>
+    <div class="bar" id="bar"></div>
+    <div id="list"></div>
+    <div id="result"></div>
+  </main>
+  <footer><a href="menu.html">← Menu modul</a> · <a href="index.html">Halaman depan</a></footer>
+
+  <script>
+    (function () {
+      var DATA = [{"sk":5,"qs":[{"q":"Proyeksi radiografi konvensional standar untuk evaluasi garis fraktur pada sepertiga tengah wajah menurut panduan adalah:","o":["Lateral mandibula","Panoramik","Oksipitomental (Waters/OM)","Periapikal maksila","Sefalometri PA"],"a":2},{"q":"Seorang laki-laki berusia 24 tahun datang ke instalasi gawat darurat setelah mengalami kecelakaan sepeda motor sekitar 5 jam sebelumnya. Pasien mengeluhkan nyeri hebat pada wajah, kesulitan menggigit, dan pandangan ganda setelah wajah membentur aspal. Pemeriksaan ekstraoral menunjukkan edema wajah bagian tengah, ekimosis periorbital bilateral (raccoon eyes), epistaksis, serta penurunan proyeksi wajah bagian tengah (midface flattening). Pada palpasi ditemukan step deformity pada regio frontozigomatik bilateral dan tepi lateral orbita. Pemeriksaan intraoral menunjukkan maloklusi berupa anterior open bite. Saat dilakukan pemeriksaan mobilitas, seluruh kompleks midface termasuk tulang zigoma dan nasal bergerak sebagai satu kesatuan terhadap tulang frontal. Temuan raccoon eyes bilateral pada trauma wajah menunjukkan adanya","o":["Cedera jaringan lunak bibir saja","Infeksi kelopak mata","Fraktur mandibula sederhana","Perdarahan periorbital akibat trauma wajah"],"a":3},{"q":"Seorang laki-laki berusia 24 tahun datang ke instalasi gawat darurat setelah mengalami kecelakaan sepeda motor sekitar 5 jam sebelumnya. Pasien mengeluhkan nyeri hebat pada wajah, kesulitan menggigit, dan pandangan ganda setelah wajah membentur aspal. Pemeriksaan ekstraoral menunjukkan edema wajah bagian tengah, ekimosis periorbital bilateral (raccoon eyes), epistaksis, serta penurunan proyeksi wajah bagian tengah (midface flattening). Pada palpasi ditemukan step deformity pada regio frontozigomatik bilateral dan tepi lateral orbita. Pemeriksaan intraoral menunjukkan maloklusi berupa anterior open bite. Saat dilakukan pemeriksaan mobilitas, seluruh kompleks midface termasuk tulang zigoma dan nasal bergerak sebagai satu kesatuan terhadap tulang frontal. Berdasarkan hasil anamnesis dan pemeriksaan klinis, diagnosis yang paling mungkin adalah","o":["Fraktur Le Fort III","Fraktur Le Fort II","Fraktur naso-orbito-etmoid terisolasi","Fraktur kompleks zigomatikomaksila unilateral","Fraktur Le Fort I"],"a":0},{"q":"Gambaran opasifikasi sinus maksilaris atau air fluid level pada sinus maksilaris pada kasus paska trauma menunjukkan:","o":["Adanya tanda penyembuhan tulang","Adanya fragmen tulang yang overlap","Adanya peningkatan kepadatan tulang akibat fraktur","Kemungkinan penumpukan darah dalam rongga sinus akibat fraktur yang melibatkan dinding sinus","Adanya penurunan kepadatan tulang akibat fraktur"],"a":3},{"q":"Pada interpretasi radiograf oksipitomental menggunakan McGrigor Campbell lines, garis kedua (orbital zigomatik) mengikuti lintasan:","o":["Kondilus, koronoid mandibula, dan daerah antrum maksilaris","Tepi orbita superior dan daerah sinus frontal","Ramus mandibula dan bidang oklusal gigi","Sutura frontonasalis dan tepi medial orbita","Arkus dan korpus zigomatik, tepi orbita inferior, serta tulang hidung"],"a":4},{"q":"Pada pasien dengan kecurigaan fraktur Le Fort III, apakah komplikasi serius yang perlu diwaspadai apabila ditemukan keluarnya cairan jernih dari hidung setelah trauma?","o":["Perforasi sinus maksilaris akibat trauma dentoalveolar","Kebocoran cairan serebrospinal (CSF rhinorrhea)","Hematoma septum nasi","Sinusitis maksilaris akut"],"a":1},{"q":"Struktur atau pola fraktur berikut yang tidak dapat dievaluasi secara memadai dengan radiografi panoramik adalah:","o":["Ramus mandibula","Kompleks naso-orbito-etmoid dan pola fraktur Le Fort","Korpus dan angulus mandibula","Gigi posterior mandibula dan alveolusnya","Fraktur gigi"],"a":1}]},{"sk":7,"qs":[{"q":"Seorang dokter umum merujuk seorang perempuan 14 tahun dengan diagnosis leukimia ke dokter gigi untuk memeriksakan kondisi rongga mulutnya. Apakah salah satu karakteristik manifestasi kondisi/kelainan darah tersebut yang kemungkinan akan dapat ditemukan dalam rongga mulut pasien?","o":["Kalkulus","Karies","Hiposalivasi","Oral hairy leukoplakia","Pembesaran gingiva"],"a":4},{"q":"Salah satu perubahan tulang rahang yang dapat ditemukan pada sickle cell anemia adalah:","o":["Penebalan korteks inferior mandibula","Peningkatan densitas tulang secara homogen","Pembesaran sella turcica","Penyempitan ruang sumsum tulang","Pelebaran ruang sumsum tulang"],"a":4},{"q":"Gambaran radiografik yang dapat ditemukan pada infiltrasi tulang rahang oleh leukemia adalah:","o":["Pembesaran sinus frontal","Penebalan korteks inferior mandibula yang merata","Peningkatan densitas seluruh trabekula rahang","Area radiolusen dengan batas tidak tegas","Area radiopak homogen dengan batas tegas"],"a":3},{"q":"Seorang pasien perempuan datang dengan hasil pemeriksaan darah lengkap. Dokter gigi menduga pasien mengalami anemia mikrositik hipokrom. Manakah komponen hasil pemeriksaan darah tepi yang dapat menunjukkan kondisi tersebut?","o":["Hitting jenis leukosit","Hb","Jumlah eritrosit","Ht","MCV MCHC"],"a":4},{"q":"Seorang perempuan berusia 47 tahun dengan riwayat perdarahan gingiva spontan, anemia, trombositopenia, dan leukositosis memerlukan pencabutan gigi karena kerusakan mahkota yang berat. Setelah evaluasi serta koordinasi dengan dokter spesialis hematologi, pasien dinyatakan dapat menjalani tindakan dengan rencana pengendalian perdarahan yang sesuai. Prinsip penatalaksanaan bedah mulut manakah yang paling tepat untuk meminimalkan risiko perdarahan pascaekstraksi?","o":["Melakukan pencabutan beberapa gigi sekaligus tanpa tindakan hemostasis lokal","Melakukan ekstraksi secara atraumatik dan menggunakan tindakan hemostasis lokal, seperti penekanan, bahan hemostatik, serta penjahitan bila diperlukan","Menghindari penjahitan dan membiarkan soket tetap terbuka untuk mempercepat drainase","Melakukan kuretase soket secara agresif untuk memastikan seluruh jaringan lunak terangkat","Memberikan aspirin pascaekstraksi sebagai analgesik utama"],"a":1},{"q":"Seorang laki-laki 59 tahun datang ke RSKGM ingin agar sisa akar gigi belakangnya dicabut. Pasien ingin membuat gigi tiruan setelah gigi tersebut dicabut. Dokter gigi harus melakukan pemeriksaan subjektif terkait rencana ekstraksi. Apakah yang harus ditanyakan oleh dokter gigi terkait rencana ekstrasi tersebut?","o":["Riwayat medikasi","Riwayat keluhan utama","Pola nutrisi pasien","Pekerjaan pasien","Kebiasaan buruk pasien"],"a":0},{"q":"Seorang dokter umum merujuk seorang perempuan 14 tahun dengan diagnosis leukimia ke dokter gigi untuk memeriksakan kondisi rongga mulutnya. Bagaimanakah jumlah hitung eritrosit dan trombosit pada pasien dengan kondisi tersebut?","o":["Keduanya meningkat","Keduanya normal","Eritrosit meningkat, trombosit menurun","Eritrosit menurun, trombosit meningkat","Keduanya menurun"],"a":3},{"q":"Seorang perempuan berusia 47 tahun mengalami perdarahan gingiva spontan, pucat, dan hematoma pada ekstremitas. Pasien ingin mencabut gigi yang rusak. Hasil pemeriksaan laboratorium menunjukkan Hb 8,6 g/dL, trombosit 99.000/uL, dan leukosit 71.200/uL. Kelainan parameter darah manakah yang paling berkaitan langsung dengan gangguan hemostasis primer dan meningkatkan risiko perdarahan saat tindakan bedah mulut?","o":["Jumlah neutrofil yang meningkat","Jumlah leukosit yang meningkat","Jumlah trombosit yang menurun","Jumlah monosit yang meningkat","Kadar hemoglobin yang rendah"],"a":2},{"q":"Pemeriksaan radiografi untuk mengevaluasi gambaran hair-on-end pada tulang tengkorak adalah:","o":["Radiografi bitewing","Sefalometri lateral","Radiografi panoramik","Radiografi oklusal","Radiografi periapikal"],"a":1},{"q":"Bentuk akar gigi yang dapat ditemukan pada thalassemia adalah:","o":["Akar bercabang menjadi tiga pada seluruh gigi","Akar dengan dilaserasi pada seluruh gigi","Akar panjang dan membulat","Akar pendek dan meruncing (spiky roots)","Akar dengan hipersementosis generalisata"],"a":3},{"q":"Apakah yang merupakan salah satu manifestasi oral trombositopenia?","o":["Mukosa oral yang pucat","Gingivitis menyeluruh gingivitis","Acute necrotizing ulcerative gingivostomatitis","Hematoma dan perdarahan","Ulserasi oral"],"a":3},{"q":"Tujuan utama pemeriksaan radiografi pada pasien dengan kelainan darah adalah:","o":["Mengukur jumlah trombosit","Menghitung jumlah sel darah merah","Menentukan jenis kelainan darah secara pasti","Menentukan kadar hemoglobin","Mengevaluasi perubahan pada gigi dan tulang rahang"],"a":4}]},{"sk":8,"qs":[{"q":"Seorang anak laki-laki berusia 11 tahun datang diantar ibunya ke RSKGM dengan keluhan sariawan yang tidak sembuh-sembuh di lidah samping belakang bawah kanan. Sariawan tidak sakit namun menimbulkan bau yang tidak enak. Sekitar 3 bulan ia sering berkeringat saat malam dan berat badan turun sekitar 6 kg. Pemeriksaan intraoral menunjukkan ulkus oval berdiameter 1 cm, batas jelas dan irregular, palpasi kenyal, jaringan granulasi (+), ditutupi jaringan keabu-abuan pada lateral lidah kanan regio gigi 27 dan 28. Apakah kondisi sistemik yang paling mungkin menyebabkan ulkus pada kasus tersebut?","o":["Kanker paru","Asma","Tuberkulosis","Sifilis","Pneumonia bakterial"],"a":2},{"q":"Seorang laki-laki berusia 55 tahun datang dengan keluhan ulkus rongga mulut yang tidak sembuh selama satu bulan. Pada pemeriksaan intraoral ditemukan lesi ulseratif berukuran besar. Pasien juga mengalami penurunan berat badan, keringat malam, dan batuk berdahak. Sebagai dokter gigi, tindakan diagnostik yang paling tepat untuk menentukan karakteristik lesi tersebut adalah …","o":["Melakukan eksisi langsung tanpa pemeriksaan tambahan","Melakukan pemeriksaan klinis lengkap dan mempertimbangkan biopsi insisional untuk pemeriksaan histopatologi","Melakukan kuretase pada seluruh permukaan lesi","Melakukan pencabutan gigi di sekitar lesi"],"a":1},{"q":"Seorang laki-laki berusia 19 tahun datang ke RSUI dirujuk oleh dokter gigi di klinik dengan diagnosis kerja stomatitis di palatum. Pasien mengakui ada rasa tidak nyaman di mulut terutama langit-langit sejak beberapa saat yang lalu (tidak ingat pasti), namun tidak menjadi keluhan. Kemarin saat akan melakukan MCU wajib dari kantor di dokter gigi di klinik, baru diketahui adanya suatu kondisi abnormal di langit-langit dan dirujuk ke RSUI. Riwayat penyakit sistemik: Asma menahun dan akhir-akhir ini sering kambuh karena kondisi udara yang kurang baik dan diatasi menggunakan obat inhaler berisi kortikosteroid yang disemprotkan ke mulut dari dokter. Pemeriksaan intraoral: area kemerahan, atrofi pada palatum durum posterior, batas difus pada area gigi 16 hingga 26 ke arah posterior. Apakah diagnosis kerja yang paling sesuai dengan kasus tersebut?","o":["Kandidiasis mukokutan","Kandidiasis hiperplastik","Kandidiasis pseudomembran akut","Kandidiasis eritematus akut","Kandidiasis eritematus kronik"],"a":3},{"q":"Pada pemeriksaan intraoral pasien ditemukan beberapa gigi dengan karies luas dan sisa akar (radiks), yaitu gigi 35, 34, 16, dan 17. Salah satu gigi sisa akar mengalami kontak dengan lesi ulseratif sehingga menimbulkan iritasi mekanis. Prinsip penatalaksanaan yang paling tepat adalah …","o":["Membiarkan sisa akar karena tidak seluruhnya menimbulkan rasa sakit","Menghilangkan faktor trauma lokal dan merencanakan perawatan gigi berdasarkan kondisi sistemik serta evaluasi lesi","Melakukan pemberian antibiotik sebelum menentukan diagnosis","Melakukan pencabutan seluruh gigi sisa akar pada kunjungan pertama"],"a":1},{"q":"Dokter gigi menemukan lesi ulseratif rongga mulut yang membutuhkan pemeriksaan histopatologi. Lesi berukuran besar sehingga tidak memungkinkan pengangkatan seluruh jaringan pada tahap diagnostik. Jenis biopsi yang paling tepat adalah …","o":["Eksplorasi bedah","Biopsi insisional","Biopsi eksisional","Aspirasi jarum halus"],"a":1},{"q":"Seorang laki-laki berusia 19 tahun datang ke RSUI dirujuk oleh dokter gigi di klinik dengan diagnosis kerja stomatitis di palatum. Pasien mengakui ada rasa tidak nyaman di mulut terutama langit-langit sejak beberapa saat yang lalu (tidak ingat pasti), namun tidak menjadi keluhan. Kemarin saat akan melakukan MCU wajib dari kantor di dokter gigi di klinik, baru diketahui adanya suatu kondisi abnormal di langit-langit dan dirujuk ke RSUI. Riwayat penyakit sistemik: Asma menahun dan akhir-akhir ini sering kambuh karena kondisi udara yang kurang baik dan diatasi menggunakan obat inhaler berisi kortikosteroid yang disemprotkan ke mulut dari dokter. Pemeriksaan intraoral: area kemerahan, atrofi pada palatum durum posterior, batas difus pada area gigi 16 hingga 26 ke arah posterior. Apakah teknik pengambilan spesimen yang paling tepat pada kasus tersebut?","o":["Biopsi eksisi","Smear","Scrape","Biopsi insisi","Swab"],"a":4}]},{"sk":9,"qs":[{"q":"Apakah penyebab dari renal anemia?","o":["Berkurangnya produksi erythropoietin karena kerusakan ginjal","Berkurangnya produksi eritrosit karena kerusakan ginjal","Berkurangnya produksi erythroblast karena kerusakan ginjal","Berkurangnya produksi hemoglobin karena kerusakan ginjal","Berkurangnya produksi hematokrit karena kerusakan ginjal"],"a":0},{"q":"Seorang perempuan berusia 68 tahun datang dengan keluhan ulserasi dan bercak putih pada lidah. Pasien memiliki riwayat hipertensi lama, mudah lelah, kulit gatal, mudah memar, dan napas berbau amonia. Sebelum merencanakan pencabutan gigi 46, kondisi sistemik manakah yang paling perlu dicurigai?","o":["Penyakit refluks gastroesofageal","Penyakit ginjal kronis dengan kemungkinan uremia","Hipertiroidisme","Penyakit paru obstruktif kronis"],"a":1},{"q":"Pasien tersebut meminta agar gigi 46 yang mengalami fraktur akar segera dicabut karena terasa tajam. Mengingat kondisi umum pasien yang lemah, pucat, dan mudah memar, tindakan awal yang paling tepat dari sudut pandang bedah mulut adalah …","o":["Melakukan pencabutan segera tanpa pemeriksaan tambahan","Melakukan pencabutan dengan anestesi umum sebagai pilihan pertama","Menunda pencabutan elektif, mengevaluasi kondisi sistemik dan pemeriksaan laboratorium terkait, serta melakukan konsultasi medis","Memberikan antibiotik profilaksis sebagai satu-satunya persiapan pencabutan"],"a":2},{"q":"Apakah penyebab uremic breath?","o":["Tingginya kadar asam urat di dalam darah","Tingginya kadar urea di dalam darah","Tingginya kadar urea di dalam saliva","Tingginya kadar ammonia di dalam darah","Tingginya kadar ammonia di dalam saliva"],"a":4},{"q":"Apa yang menjadi faktor risiko dari uremic stomatitis dari tes laboratorium berikut?","o":["eGFR pasien ≥10 ml/ jam","Blood urea nitrogen < 20 mg/dl","Blood urea nitrogen < 200 mg/dl","eGFR pasien <10 ml/ jam","Blood urea nitrogen > 200 mg/dl"],"a":4},{"q":"Apakah manifestasi oral dari penyakit ginjal yang terkait dengan gangguan perdarahan?","o":["Angina bullosa hemorrhagica","Idiopathic trombositopenia purpura","Varicosetes","Gingival enlargement","Echymosis"],"a":4},{"q":"Apakah komplikasi dari penyakit ginjal kronis pada kelenjar saliva?","o":["Sialadenitis","Hiposalivasi","Sialolithiasis","Hipersalivasi","Parotitis mumps"],"a":1},{"q":"Apabila evaluasi lanjutan mengonfirmasi penyakit ginjal kronis dengan uremia, mekanisme yang paling relevan terhadap peningkatan risiko perdarahan saat dan setelah pencabutan gigi adalah …","o":["Gangguan fungsi trombosit akibat uremia","Peningkatan pembentukan fibrin","Peningkatan aktivitas faktor pembekuan","Peningkatan produksi trombosit"],"a":0}]},{"sk":10,"qs":[{"q":"Seorang laki-laki berusia 48 tahun datang ke RSKGM dengan luka pada tepi lidah kiri sejak 2 hari yang lalu setelah lidah tergigit ketika mengalami kejang. Pasien sedang menjalani terapi epilepsi. Pemeriksaan intraoral menunjukkan ulserasi ireguler yang dalam pada lateral lidah kiri berukuran 20 mm × 15 mm, nyeri tekan positif, tanpa perdarahan maupun indurasi. Penatalaksanaan awal yang paling tepat dalam bidang bedah mulut adalah …","o":["Memberikan perawatan suportif, mengurangi trauma lokal, dan melakukan evaluasi penyembuhan secara berkala","Melakukan eksisi luas pada seluruh bagian lidah yang mengalami ulserasi","Melakukan biopsi insisional segera pada seluruh ulkus traumatik yang baru terjadi 2 hari","Melakukan penjahitan primer pada ulkus tanpa mempertimbangkan kondisi jaringan"],"a":0},{"q":"Seorang laki-laki berusia 21 tahun datang ke RSGM mengeluhkan gusi membesar sejak setahun terakhir. Dalam 3 tahun ini pasien rutin mengonsumsi obat kejang. Pemeriksaan intraoral menunjukkan hyperplasia gingiva yang menyeluruh, kebersihan mulut baik. Dokter gigi menduga kondisi gusi terkait penggunaan obat pasien. Apakah terapi yang sesuai untuk kasus tersebut?","o":["Skeling dan penggantian obat pemicu","Penggantian obat pemicu","Kontrol plak","Kontrol plak dan penggantian obat pemicu","Skeling"],"a":3},{"q":"Manifestasi dental yang dapat ditemukan pada hipofosfatasia adalah:","o":["Penebalan sementum pada seluruh gigi","Penebalan lamina dura secara menyeluruh","Tanggal dini gigi sulung","Pembesaran sella turcica","Pemanjangan akar gigi permanen"],"a":2},{"q":"Perubahan radiografik pada jaringan periodontal yang dapat ditemukan pada hiperparatiroidisme adalah:","o":["Penebalan lamina dura","Penebalan sementum secara menyeluruh","Penipisan atau hilangnya lamina dura","Pembesaran kamar pulpa","Pemanjangan seluruh akar gigi"],"a":2},{"q":"Seorang laki-laki berusia 48 tahun dengan riwayat epilepsi menjalani pemeriksaan di klinik bedah mulut karena ulserasi traumatik pada lidah setelah kejang. Ketika pemeriksaan berlangsung, pasien tiba-tiba mengalami kejang tonik-klonik. Tindakan awal yang paling tepat dilakukan oleh dokter gigi adalah …","o":["Menghentikan tindakan, menyingkirkan instrumen dari mulut, melindungi pasien dari cedera, dan memantau durasi kejang","Melanjutkan pemeriksaan intraoral sambil menunggu kejang berhenti","Menahan gerakan kedua lengan dan tungkai pasien dengan kuat","Memasukkan tongue depressor ke dalam mulut untuk mencegah tergigitnya lidah"],"a":0},{"q":"Perubahan bentuk rahang yang dapat ditemukan pada akromegali adalah:","o":["Prognatisme mandibula","Pengecilan sinus frontal","Pemendekan korpus mandibula","Pengecilan ramus mandibula","Retrognatisme mandibula"],"a":0},{"q":"Seorang laki-laki berusia 50 tahun datang ke klinik gigi dengan keluhan gigi depan bawah depan goyang. Riwayat penyakit dalam disangkal dan kebiasaan merokok diakui. Pasien menyatakan akhir-akhir ini mudah lapar dan haus. Pemeriksaan intraoral: OH buruk, calculus sub supra, gigi anterior RB goyang derajat 2, saliva sedikit. Apakah pemeriksaan penunjang yang perlu dilakukan pada pasien?","o":["Kolesterol dan trigliserida","Gula darah Nuchter dan 2 jam PP","Hemoglobin dan hematocrit","Ureum dan Creatinin","SGOT dan SGPT"],"a":1},{"q":"Menipisnya tulang kortikal inferior mandibula pada kasus osteoporosis dapat ditemukan secara incidental pada radiograf …","o":["Dual-energy X-ray absorptiometry (DXA)","Radiografi periapikal","CBCT tulang alveolar","Sefalometri PA","Radiografi panoramik"],"a":4},{"q":"Perubahan radiografik pada rahang yang dapat ditemukan pada diabetes mellitus tidak terkontrol adalah:","o":["Kehilangan tulang alveolar","Gambaran hair-on-end pada kalvaria","Pembesaran sella turcica","Pemanjangan korpus mandibula","Peningkatan densitas tulang secara menyeluruh"],"a":0},{"q":"Seorang laki-laki berusia 48 tahun datang dengan ulserasi pada lateral lidah kiri setelah tergigit saat kejang. Pada kunjungan awal, lesi dinilai sebagai ulkus traumatik dan diberikan penatalaksanaan konservatif. Setelah lebih dari 2 minggu, penyebab trauma telah diatasi tetapi ulkus tetap tidak sembuh dan ditemukan indurasi pada tepi lesi. Tindakan diagnostik yang paling tepat dalam bidang bedah mulut adalah …","o":["Melanjutkan observasi tanpa batas waktu karena seluruh ulkus lidah bersifat jinak","Melakukan biopsi insisional untuk pemeriksaan histopatologi","Melakukan pencabutan seluruh gigi posterior untuk mencegah trauma berulang","Memberikan antibiotik jangka panjang tanpa pemeriksaan tambahan"],"a":1},{"q":"Seorang laki-laki berusia 47 tahun datang ke RSGM dengan mengeluh mulut terasa kering sejak 2 bulan yang lalu disertai keluhan sering haus. Pemeriksaan intraoral: OH sedang, calculus supragingiva, saliva sedikit dan berbuih, plak-plak putih yang hilang saat diseka pada mukosa bukal bilateral. Apakah pertanyaan yang perlu diajukan lebih lanjut pada pasien?","o":["Kenaikan berat badan","Lama waktu perdarahan","Adanya kelelahan fisik","Lama waktu penyembuhan luka","Adanya stress psikologis"],"a":3}]},{"sk":11,"qs":[{"q":"Seorang pasien laki-laki berusia 34 tahun datang ke RSKGM untuk pemeriksaan rongga mulut. Pasien tidak ada keluhan sakit gigi dan rutin merokok 8 batang sehari. Pada pemeriksaan intraoral, ditemukan pita eritema pada margin gingiva yang tidak bisa diseka, tidak sakit. Dengan probe, tidak ditemukan poket periodontal. Pasien mengaku sudah pernah melakukan hubungan seksual dengan beberapa pasangan. Apakah kemungkinan diagnosis lesi kasus ini?","o":["Necrotizing ulcerative gingivitis","Gingivitis marginalis kronis","Periodontitis lokalis","Gingivitis marginalis akut","Linear gingival erythema"],"a":4},{"q":"Seorang laki-laki berusia 37 tahun dengan HIV yang rutin mengonsumsi ARV memerlukan pencabutan sisa akar gigi 26. Dokter gigi menyatakan kliniknya tidak mempunyai instrumen khusus untuk pasien dengan HIV sehingga pasien harus mencari tempat perawatan lain. Prinsip pencegahan penularan infeksi yang paling tepat untuk tindakan bedah mulut pada pasien ini adalah","o":["Menggunakan instrumen biasa tanpa sterilisasi karena pasien telah rutin mengonsumsi ARV","Menggunakan instrumen sekali pakai khusus pasien HIV pada setiap tindakan pencabutan","Menerapkan kewaspadaan standar pada semua pasien, termasuk penggunaan alat pelindung diri, sterilisasi instrumen, dan penanganan benda tajam yang aman","Menghindari seluruh tindakan yang menimbulkan perdarahan pada pasien HIV tanpa melihat kondisi medisnya"],"a":2},{"q":"Apakah syarat berdasarkan panduan WHO yang harus dipenuhi saat seorang pasien menjalani konseling dan testing terkait status HIV yang dimiliki?","o":["Control","Confidentiality","Clarity","Care","Collective"],"a":1},{"q":"Hal-hal berikut dibawah ini merupakan faktor risiko terjadinya pajanan virus HIV dari pasien ke dokter bedah","o":["Terkena tusukan jarum yang terkontaminasi darah / cairan tubuh pasien","Waktu pembedahan yang lama","Terkena percikan darah atau saliva pasien","Banyaknya darah yang keluar saat pembedahan"],"a":0},{"q":"Pembagian clinical stage perkembangan infeksi HIV/AIDS menurut CDC didasarkan melalui?","o":["Manifestasi oral","Infeksi oportunistik","Resistensi obat","Viral load","Jumlah CD4"],"a":4},{"q":"Apakah hal yang harus diperhatikan dalam melakukan tindakan kedokteran gigi yang aman untuk pasien HIV, terutama bila diperlukan prosedur invasif?","o":["Sudah mendapat persetujuan dari dokter spesialis penyakit dalam yang merawat dan memastikan level CD4+ dan Viral Load dalam batas aman untuk tindakan.","Merujuk pasien ke dokter gigi lain dengan alasan alat yang tersedia kurang lengkap.","Melakukan pemeriksaan obyektif tanpa melakukan anamnesis pada pasien.","Memberikan resep obat analgesik per oral pada pasien tanpa melakukan pemeriksaan.","Meminta kepada pasien untuk melakukan konsultasi secara teledentistry."],"a":0},{"q":"Seorang laki-laki berusia 37 tahun mengeluhkan pembengkakan berulang pada gingiva di sekitar gigi bungsu kanan bawah. Pemeriksaan intraoral menunjukkan gigi 48 erupsi sebagian. Pasien memiliki HIV dengan jumlah CD4+ 520 sel/uL dan rutin menjalani terapi ARV. Apabila evaluasi menunjukkan perikoronitis berulang pada gigi 48, penatalaksanaan definitif yang paling tepat adalah","o":["Melakukan pencabutan gigi 48 tanpa pemeriksaan klinis maupun radiografis","Membiarkan gigi 48 tanpa tindak lanjut karena pasien memiliki HIV","Memberikan antibiotik jangka panjang sebagai satu-satunya terapi untuk mencegah kekambuhan","Merencanakan pencabutan gigi 48 setelah evaluasi klinis-radiografis serta penilaian kondisi sistemik, dengan mengatasi infeksi akut terlebih dahulu bila ada"],"a":3},{"q":"Seorang pasien perempuan dirawat di RSUI karena mendadak kejang dan demam tinggi. Dokter utama lalu melakukan serangkaian tes termasuk tes HIV. Tindakan dokter melakukan tes HIV dapat juga disebut sebagai?","o":["PICT","Adjunctive examination","Pemeriksaan diagnostik","VCT","Screening"],"a":0},{"q":"Apakah pernyataan yang benar terkait PrEP (Pre-exposure Prophylaxis)?","o":["Semua pasien HIV positif harus diberikan PrEP.","Sebelum pemberian PrEP, diperlukan Tes HIV untuk memastikan pasien tidak terinfeksi","PrEP ditujukan untuk orang yang jumlah CD4+ dibawah 500 sel/mm3 dan positif HIV.","PrEP ditujukan untuk orang yang sudah terinfeksi HIV.","PrEP harus diberikan kepada semua orang, baik yang berisiko maupun tidak."],"a":1}]},{"sk":12,"qs":[{"q":"Manakah golongan obat yang dapat meningkatkan risiko terjadinya peptic ulcer?","o":["Amphetamine","Aspirin","Antikoagulan","Antasida","Acetaminophen"],"a":1},{"q":"Seorang laki-laki berusia 30 tahun datang ke RSGM dengan keluhan pembengkakan bibir yang menetap, ulserasi multipel pada lidah, dan gambaran cobblestoning pada mukosa bukal. Pasien juga memiliki riwayat nyeri perut dan diare berulang selama beberapa bulan. Dokter gigi mempertimbangkan pemeriksaan histopatologi untuk mengevaluasi kemungkinan inflamasi granulomatosa pada mukosa bukal yang mengalami perubahan luas. Apakah jenis biopsi yang paling tepat untuk memperoleh sampel jaringan representatif tanpa mengangkat seluruh lesi?","o":["Biopsi dengan metode sitologi eksfoliatif","Aspirasi jarum halus","Biopsi insisional","Biopsi eksisional"],"a":2},{"q":"Apakah manifestasi oral dari Chron disease yang sering ditemui?","o":["Median rhomboid glossitis","Mucosal cobblestoning","Oral lichenoid reaction","Mucosal ecchymosis","Oral lichen planus"],"a":1},{"q":"Seorang perempuan berusia 26 tahun datang untuk pencabutan gigi 36 dan 37 yang mengalami nekrosis pulpa. Pasien mengeluhkan gusi mudah berdarah, mual, urine berwarna gelap, dan memiliki riwayat konsumsi alkohol. Pemeriksaan ekstraoral menunjukkan ikterus pada sklera dan kulit. Sebelum melakukan pencabutan elektif, langkah yang paling tepat adalah …","o":["Menunda pencabutan dan merujuk untuk evaluasi fungsi hati, hitung darah, serta parameter koagulasi seperti PT/INR","Memberikan aspirin sebelum pencabutan untuk mengurangi inflamasi gingiva","Segera mencabut kedua gigi karena sudah mengalami nekrosis pulpa","Melakukan pencabutan setelah pemberian antibiotik profilaksis tanpa pemeriksaan tambahan"],"a":0},{"q":"Apakah tipe hepatitis yang memiliki rute transmisi fecal dan oral?","o":["Hepatitis B dan C","Hepatitis A dan E","Hepatitis B dan D","Hepatitis A dan B","Hepatitis B dan E"],"a":1},{"q":"Seorang perempuan berusia 26 tahun dengan riwayat ikterus dan gusi mudah berdarah memerlukan ekstraksi gigi 36. Setelah evaluasi medis dan koreksi gangguan hemostasis bila diperlukan, dokter yang merawat menyatakan tindakan dapat dilakukan. Prinsip bedah mulut yang paling tepat untuk mengurangi risiko perdarahan pascaekstraksi adalah …","o":["Melakukan kuretase soket secara agresif agar terbentuk bekuan darah lebih cepat","Mencabut gigi secara atraumatik dan menerapkan hemostasis lokal dengan penekanan, bahan hemostatik, serta jahitan bila diperlukan","Menghindari penggunaan bahan hemostatik karena dapat menghambat penyembuhan luka","Memberikan aspirin sebagai analgesik utama setelah tindakan"],"a":1},{"q":"Bagaimanakah pencegahan transmisi hepatitis di dalam klinik gigi yang paling tepat?","o":["Memakai face shield saat pemeriksaan ekstraoral","Menggunakan tangan untuk melepaskan pisau scalpel","Menyerahkan instrumen tajam bekas pakai ke asisten tanpa peringatan","Vaksinasi hepatitis C","Teknik one-handed setelah memakai jarum suntik"],"a":4},{"q":"Apakah jenis tes yang paling sesuai untuk screening hepatitis B?","o":["Anti-HBs dan HBeAg","IgM anti-HBc dan HBcAg","HBsAg dan IgM anti-HBc","Anti-HBs dan IgM anti-HBc","HBsAg dan anti-HBs"],"a":2}]}];
+      var LET = ['A', 'B', 'C', 'D', 'E'];
+      var state = {};   // sk -> array jawaban (index atau null)
+      var cur = DATA[0].sk;
+
+      function $(id) { return document.getElementById(id); }
+      function el(tag, cls, txt) {
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (txt != null) e.textContent = txt;
+        return e;
+      }
+      function sec(sk) { return DATA.filter(function (s) { return s.sk === sk; })[0]; }
+      function ans(sk) {
+        if (!state[sk]) state[sk] = sec(sk).qs.map(function () { return null; });
+        return state[sk];
+      }
+
+      function renderTabs() {
+        var t = $('tabs'); t.textContent = '';
+        DATA.forEach(function (s) {
+          var b = el('button', s.sk === cur ? 'active' : '', 'SK ' + s.sk);
+          b.type = 'button';
+          b.addEventListener('click', function () { cur = s.sk; render(); window.scrollTo({ top: 0 }); });
+          t.appendChild(b);
+        });
+      }
+
+      function render() {
+        renderTabs();
+        var s = sec(cur), a = ans(cur);
+        var answered = a.filter(function (x) { return x !== null; }).length;
+        var correct = 0;
+        a.forEach(function (x, i) { if (x === s.qs[i].a) correct++; });
+
+        var bar = $('bar'); bar.textContent = '';
+        var info = el('div');
+        info.appendChild(document.createTextNode('SK ' + s.sk + ' · '));
+        var b1 = el('b', '', answered + '/' + s.qs.length); info.appendChild(b1);
+        info.appendChild(document.createTextNode(' terjawab · '));
+        var b2 = el('b', '', String(correct)); info.appendChild(b2);
+        info.appendChild(document.createTextNode(' benar'));
+        bar.appendChild(info);
+        var rs = el('button', 'btn', 'Ulangi skenario ini'); rs.type = 'button';
+        rs.addEventListener('click', function () { state[cur] = null; render(); window.scrollTo({ top: 0 }); });
+        bar.appendChild(rs);
+
+        var list = $('list'); list.textContent = '';
+        s.qs.forEach(function (q, qi) {
+          var card = el('div', 'q');
+          var head = el('div', 'qhead');
+          head.appendChild(el('div', 'qnum', String(qi + 1)));
+          head.appendChild(el('p', 'qtext', q.q));
+          card.appendChild(head);
+          var opts = el('div', 'opts');
+          var picked = a[qi];
+          q.o.forEach(function (o, oi) {
+            var b = el('button', 'opt'); b.type = 'button';
+            b.appendChild(el('span', 'ltr', LET[oi]));
+            b.appendChild(el('span', 'tx', o));
+            if (picked !== null) {
+              b.disabled = true;
+              if (oi === q.a) { b.classList.add('right'); b.appendChild(el('span', 'mark', '✓')); }
+              else if (oi === picked) { b.classList.add('wrong'); b.appendChild(el('span', 'mark', '✗')); }
+            } else {
+              b.addEventListener('click', function () { a[qi] = oi; render(); keepView(qi); });
+            }
+            opts.appendChild(b);
+          });
+          card.appendChild(opts);
+          if (picked !== null) {
+            var v = picked === q.a
+              ? el('div', 'verdict ok', 'Benar!')
+              : el('div', 'verdict no', 'Belum tepat. Jawaban yang benar: ' + LET[q.a] + '.');
+            card.appendChild(v);
+          }
+          card.id = 'q' + qi;
+          list.appendChild(card);
+        });
+
+        var res = $('result'); res.textContent = '';
+        if (answered === s.qs.length) {
+          var box = el('div', 'result');
+          box.appendChild(el('div', 'big', correct + ' / ' + s.qs.length));
+          box.appendChild(el('p', '', 'Skor SK ' + s.sk + (correct === s.qs.length ? '. Sempurna!' : '. Boleh ulangi lagi biar makin mantap.')));
+          var again = el('button', 'btn', 'Ulangi skenario ini'); again.type = 'button';
+          again.addEventListener('click', function () { state[cur] = null; render(); window.scrollTo({ top: 0 }); });
+          box.appendChild(again);
+          res.appendChild(box);
+        }
+      }
+
+      function keepView(qi) {
+        var c = document.getElementById('q' + qi);
+        if (c) { var r = c.getBoundingClientRect(); if (r.top < 120 || r.bottom > window.innerHeight) c.scrollIntoView({ block: 'center' }); }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
