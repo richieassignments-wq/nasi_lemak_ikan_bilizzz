@@ -4,11 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Soal Rici</title>
+<script>try{var t=localStorage.getItem("soal-rici-theme");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <meta name="claude:search" content="Kuis latihan pilihan ganda interaktif 132 soal untuk ujian IKGK 6 kedokteran gigi, SK 7 sampai 12. Pilih jawaban, langsung dapat benar atau salah, lalu analisis soal, alasan jawaban benar, dan alasan pilihan lain salah. Tampilan terang dengan papan nomor soal dan skor.">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f8fb;--card:#fff;--ink:#1b2430;--mut:#66758a;--line:#e1e7ef;--acc:#0e7c86;--acc2:#e6f4f5;--ok:#1b8a4b;--okbg:#e5f6ec;--bad:#c53030;--badbg:#fdeaea}
-@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#182029;--ink:#e8edf3;--mut:#93a1b3;--line:#2a3542;--acc:#4fc3cc;--acc2:#16323a;--ok:#52d28a;--okbg:#12301f;--bad:#ff8a8a;--badbg:#3a1818}}
+:root{--bg:#f6f8fb;--card:#fff;--ink:#1b2430;--mut:#66758a;--line:#e1e7ef;--acc:#0e7c86;--acc2:#e6f4f5;--on:#fff;--ok:#1b8a4b;--okbg:#e5f6ec;--bad:#c53030;--badbg:#fdeaea}
+html[data-theme="dark"]{--bg:#10151c;--card:#182029;--ink:#e8edf3;--mut:#93a1b3;--line:#2a3542;--acc:#4fc3cc;--acc2:#16323a;--on:#0b1216;--ok:#52d28a;--okbg:#12301f;--bad:#ff8a8a;--badbg:#3a1818;color-scheme:dark}
+html[data-sk="7"]{--acc:#d23c58;--acc2:#fdecef}html[data-theme="dark"][data-sk="7"]{--acc:#ff8fa3;--acc2:#3a1822}
+html[data-sk="8"]{--acc:#d46a12;--acc2:#fdf0e1}html[data-theme="dark"][data-sk="8"]{--acc:#ffb066;--acc2:#3a2612}
+html[data-sk="9"]{--acc:#23904f;--acc2:#e5f6ec}html[data-theme="dark"][data-sk="9"]{--acc:#62d594;--acc2:#12301f}
+html[data-sk="10"]{--acc:#2b72c9;--acc2:#e6f0fc}html[data-theme="dark"][data-sk="10"]{--acc:#7db4f5;--acc2:#14263d}
+html[data-sk="11"]{--acc:#7d4fcf;--acc2:#f0eafb}html[data-theme="dark"][data-sk="11"]{--acc:#b895f5;--acc2:#271a40}
+html[data-sk="12"]{--acc:#bf3a8a;--acc2:#fbe9f4}html[data-theme="dark"][data-sk="12"]{--acc:#f59ad0;--acc2:#3a1830}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}.tg{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:500 13px Poppins,sans-serif;cursor:pointer;white-space:nowrap}
+.chip.on,.btn.p,.opt.ok .l,.opt.bad .l{color:var(--on)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;line-height:1.55}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,7 +34,7 @@ h1{font-size:20px;margin:6px 0 2px}
 .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:5px 12px;font:500 13px Poppins,sans-serif;cursor:pointer}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.on{background:var(--acc);border-color:var(--acc)}
 .score{margin-left:auto;font-size:13px;color:var(--mut)}
 .score b{color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin:6px 0 14px}
@@ -59,7 +68,7 @@ details.case summary{cursor:pointer;font-weight:600;color:var(--acc)}
 .tip,.src{font-size:13px;color:var(--mut);margin-top:10px}
 .nav{display:flex;gap:8px;margin-top:14px}
 .btn{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px;font:600 14px Poppins,sans-serif;cursor:pointer}
-.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.p{background:var(--acc);border-color:var(--acc)}
 .btn:disabled{opacity:.4;cursor:default}
 .res h2{margin:0 0 6px;font-size:18px}
 .res .big{font-size:34px;font-weight:700;color:var(--acc)}
@@ -69,7 +78,7 @@ details.case summary{cursor:pointer;font-weight:600;color:var(--acc)}
 a.lnk{color:var(--acc);cursor:pointer;text-decoration:underline}
 </style>
 <div class="wrap">
-<h1>Latihan UAS IKGK 6 SK 7-12</h1>
+<div class="top"><h1>Soal Rici</h1><button class="tg" id="tg" type="button"></button></div>
 <p class="sub">132 soal. Pilih jawaban, langsung ketahuan benar atau salah, lalu muncul analisis soal dan pembahasannya. Progres tersimpan di browser perangkat ini saja, dan bisa direset lewat tombol di Lihat skor.</p>
 <div class="bar"><div class="chips" id="chips"></div><div class="score" id="score"></div></div>
 <div class="grid" id="grid"></div>
@@ -93,7 +102,7 @@ function chips(){var h='<button class="chip'+(flt?'':' on')+'" data-f="0">Semua<
 function stats(){var d=0,c=0;Q.forEach(function(q,i){if(ans[i]!==undefined){d++;if(ans[i]===q.a)c++}});return{d:d,c:c}}
 function gridr(){var h='';list().forEach(function(i){var c='gn';if(ans[i]!==undefined)c+=ans[i]===Q[i].a?' ok':' bad';if(i===cur&&view==='q')c+=' cur';h+='<button class="'+c+'" data-i="'+i+'">'+(i+1)+'</button>'});$('grid').innerHTML=h;var s=stats();$('score').innerHTML='Dijawab <b>'+s.d+'</b>/'+Q.length+' &middot; Benar <b>'+s.c+'</b>'}
 function render(){
- chips();gridr();
+ document.documentElement.dataset.sk=flt||0;chips();gridr();
  var q=Q[cur],a=ans[cur],h='';
  var ls=list(),pos=ls.indexOf(cur);
  $('prev').disabled=pos<=0;$('next').disabled=pos>=ls.length-1;
@@ -140,5 +149,7 @@ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')$('next'
 render();
 })();
 </script>
+<script>(function(){var d=document.documentElement,b=document.getElementById('tg');function u(){b.textContent=d.dataset.theme==='dark'?'☀️ Terang':'🌙 Gelap'}u();b.onclick=function(){var n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('soal-rici-theme',n)}catch(e){}u()}})()</script>
 </body>
 </html>
+
