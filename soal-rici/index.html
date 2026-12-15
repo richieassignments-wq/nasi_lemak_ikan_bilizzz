@@ -116,7 +116,7 @@ function render(){
  if(a!==undefined){
   var ok=a===q.a;
   h+='<div class="verdict '+(ok?'ok':'bad')+'">'+(ok?'Bener! Jawabannya '+L[q.a]+'.':'Belum tepat. Jawaban yang bener: '+L[q.a]+' ('+esc(q.o[q.a])+').')+'</div><div class="exp">';
-  h+='<div class="basic"><h3>Dasar-dasar (kondisi normal)</h3><p>'+esc(q.b||'')+'</p></div>';h+='<h3>Analisis soal</h3><p>'+esc(q.an)+'</p>';
+  h+='<div class="basic"><h3>TEORINYA INI YAW</h3><p>'+esc(q.b||'')+'</p></div>';h+='<h3>Analisis soal</h3><p>'+esc(q.an)+'</p>';
   h+='<h3>Kenapa '+L[q.a]+' bener</h3><p>'+esc(q.ok)+'</p>';
   h+='<h3>Kenapa yang lain salah</h3><ul>';
   q.o.forEach(function(t,k){if(k===q.a)return;var pick=k===a;h+='<li'+(pick?' class="pick"':'')+'><b>'+L[k]+'.</b> '+(pick?'<b>(pilihan lu)</b> ':'')+'<span class="ot">'+esc(t)+'</span>'+esc(q.no[L[k]]||'')+'</li>'});
