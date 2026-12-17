@@ -9,6 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070B14;--card:#101829;--card2:#162137;--line:#24334F;--ink:#F8FAFC;--mut:#94A3B8;--acc:#E11D48;--acc2:#2a1220;--rose:#FDA4AF;--maroon:#881337;--ok:#34D399;--okbg:#0f2a22;--bad:#FB7185;--badbg:#341420;--warn:#FBBF24;--warnbg:#2c2410;color-scheme:dark}
+html[data-theme="light"]{--bg:#fdf6f8;--card:#ffffff;--card2:#fdf1f4;--line:#efd3dc;--ink:#2a1820;--mut:#7d5c67;--acc:#be123c;--acc2:#fde6ec;--rose:#be123c;--maroon:#9f1239;--ok:#047857;--okbg:#d9f5e8;--bad:#be123c;--badbg:#ffe4e9;--warn:#92400e;--warnbg:#fdf0c7;color-scheme:light}
+html[data-theme="light"] body{background:var(--bg)}
+html[data-theme="light"] .basic{border-color:#f3c2cf}
+html[data-theme="light"] .rg{color:#78350f;border-color:#eccd6a}
+html[data-theme="light"] .opt.ok .l,html[data-theme="light"] .opt.bad .l{color:#fff}
+html[data-theme="light"] .chip.on{color:#fff}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:radial-gradient(900px 500px at 0% -10%,rgba(225,29,72,.16),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
@@ -75,12 +81,13 @@ h1 span{color:var(--rose)}
 a.lnk{color:var(--rose);cursor:pointer;text-decoration:underline}
 @media(max-width:560px){.wrap{padding:12px 10px calc(70px + env(safe-area-inset-bottom))}.card{padding:12px}.qt{font-size:16px}.opt{padding:12px;font-size:15px}.btn{padding:14px 10px;font-size:15px}.chip{padding:8px 13px;font-size:14px}.gn{height:42px}.grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}.score{margin-left:0;width:100%}.exp p,.exp li{font-size:15px}}
 </style>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("soal-kki-theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="../menu.html">← Menu</a>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><a class="back" href="../menu.html">← Menu</a><button class="chip" id="tg" type="button"></button></div>
 <h1>Soal <span>KKI</span></h1>
-<p class="sub">45 soal DCS 6 Theory Final KKI 24 (SK 7–12), soal dan opsi ditulis persis seperti dokumen aslinya (bahasa Inggris), pembahasannya bahasa Indonesia. Dokumennya bilang 60 soal, tapi yang tertulis cuma sampai no 46, dan no 38 kosong. Pilih jawaban, langsung ketahuan benar atau salah, lalu muncul teori dasar, analisis soal, dan pembahasan tiap opsi. Kunci disusun dari materi SK 7–12; soal yang kuncinya masih meragukan dikasih catatan kuning. Jawaban nggak disimpan, jadi refresh halaman = mulai dari awal.</p>
+<p class="sub">45 soal DCS 6 Theory Final KKI 24 (SK 7–12), soal dan opsi ditulis persis seperti dokumen aslinya (bahasa Inggris), pembahasannya bahasa Indonesia. Ada mode terang dan gelap. Dokumennya bilang 60 soal, tapi yang tertulis cuma sampai no 46, dan no 38 kosong. Pilih jawaban, langsung ketahuan benar atau salah, lalu muncul teori dasar, analisis soal, dan pembahasan tiap opsi. Kunci disusun dari materi SK 7–12; soal yang kuncinya masih meragukan dikasih catatan kuning. Jawaban nggak disimpan, jadi refresh halaman = mulai dari awal.</p>
 <div class="bar"><div class="chips" id="chips"></div><div class="score" id="score"></div></div>
 <div class="grid" id="grid"></div>
 <div class="card" id="card"></div>
@@ -150,5 +157,6 @@ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')$('next'
 render();
 })();
 </script>
+<script>(function(){var d=document.documentElement,b=document.getElementById("tg");function u(){b.textContent=d.dataset.theme==="light"?"🌙 Gelap":"☀️ Terang"}u();b.onclick=function(){var n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("soal-kki-theme",n)}catch(e){}u()}})()</script>
 </body>
 </html>
